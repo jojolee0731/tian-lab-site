@@ -199,9 +199,9 @@ class Site:
   h+='<section class="section compact-section" id="news"><div class="section-top">'+self.heading(self.tx(tri('From the lab','研究动态','Actualidad del laboratorio')),'','',2)+self.link('news',self.u('news'))+'</div><div class="news-short">'
   for i,n in enumerate(source['news'][:3]):
    h+=f'<article>'
-   if n.get('caption'):h+='<figure class="dispatch-figure">'+self.img(n['image'],n['imageAlt'])+'<figcaption>'+self.tx(n['caption'])+'</figcaption></figure>'
+   if n.get('image'):h+='<figure class="dispatch-figure">'+self.img(n['image'],n['imageAlt'])+'</figure>'
    h+=f'<span class="date">{e(n["date"])}</span><h3><a href="news.html#news-{i+1}">{self.tx(n["title"])}</a></h3>'
-   if n.get('caption'):h+='<p>'+self.tx(n['body'])+'</p>'
+   if n.get('image'):h+='<p>'+self.tx(n['body'])+'</p>'
    h+='</article>' 
   h+='</div></section>'
   h+='<section class="section tinted" id="people"><div class="section-top">'+self.heading(self.tx(tri('A team across disciplines.','一支跨学科的研究团队。','Un equipo entre disciplinas.')),self.tx(tri('Meet the people working across molecular design, imaging, and brain disease research.','认识参与分子设计、成像与脑疾病研究的团队成员。','Conoce a las personas que trabajan en diseño molecular, imagen y enfermedades cerebrales.')),self.u('people'),2)+self.link('people',self.u('allpeople'))+'</div><div class="people-preview">'
@@ -264,7 +264,7 @@ class Site:
    # The old implementation-only update remains in the preserved source, not public news.
    if 'Structured data file' in n['title'].get('en',''):continue
    h+=f'<article id="news-{i+1}"><div class="date">{e(n["date"])}</div><div><h2>{self.tx(n["title"])}</h2>'
-   if n.get('caption'):h+='<figure class="dispatch-figure">'+self.img(n['image'],n['imageAlt'])+'<figcaption>'+self.tx(n['caption'])+'</figcaption></figure>'
+   if n.get('image'):h+='<figure class="dispatch-figure">'+self.img(n['image'],n['imageAlt'])+'</figure>'
    if n.get('body'):h+='<p>'+self.tx(n['body'])+'</p>'
    target=n.get('href');target='publications.html#paper-snb-2026-ld-ttp' if target=='#publications' else target
    if target:h+=f'<a class="text-link" href="{e(target)}">{self.u("paper")} ↗</a>'

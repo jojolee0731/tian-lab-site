@@ -371,11 +371,6 @@
         "zh": "科研新闻概念插画，非实验图像。",
         "es": "Ilustración conceptual; no son datos experimentales."
       },
-      "caption": {
-        "en": "AI-assisted editorial illustration · not experimental evidence",
-        "zh": "AI辅助概念插画 · 非实验数据",
-        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
-      },
       "href": "https://www.thno.org/ms/acceptms"
     },
     {
@@ -395,11 +390,6 @@
         "en": "Editorial concept illustration; not experimental data.",
         "zh": "科研新闻概念插画，非实验图像。",
         "es": "Ilustración conceptual; no son datos experimentales."
-      },
-      "caption": {
-        "en": "AI-assisted editorial illustration · not experimental evidence",
-        "zh": "AI辅助概念插画 · 非实验数据",
-        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       },
       "href": "https://doi.org/10.1177/03635465261486945"
     },
@@ -426,11 +416,6 @@
         "en": "Read the paper",
         "zh": "查看论文",
         "es": "Leer el artículo"
-      },
-      "caption": {
-        "zh": "AI辅助概念插画 · 非实验数据",
-        "en": "AI-assisted editorial illustration · not experimental evidence",
-        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       }
     },
     {
@@ -456,11 +441,6 @@
         "en": "Read the paper",
         "zh": "查看论文",
         "es": "Leer el artículo"
-      },
-      "caption": {
-        "zh": "AI辅助概念插画 · 非实验数据",
-        "en": "AI-assisted editorial illustration · not experimental evidence",
-        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       }
     },
     {
@@ -486,11 +466,6 @@
         "en": "Read the dispatch",
         "zh": "查看速递",
         "es": "Leer la nota"
-      },
-      "caption": {
-        "zh": "AI辅助概念插画 · 非实验数据",
-        "en": "AI-assisted editorial illustration · not experimental evidence",
-        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       }
     },
     {
