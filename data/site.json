@@ -405,11 +405,11 @@
     },
     {
       "date": "2026.06",
-      "image": "./assets/images/news/2026-adj-choroid-plexus-csf-clearance-dispatch.png",
+      "image": "./assets/images/news/2026-choroid-editorial-v2.png",
       "imageAlt": {
-        "en": "Biomedical illustration of choroid plexus folds, CSF flow, and impaired clearance in Alzheimer's disease research",
-        "zh": "ADJ 论文科研速递配图：脉络丛结构、脑脊液流动与 AD 清除受损机制示意",
-        "es": "Ilustración biomédica de plexo coroideo, flujo de CSF y depuración alterada en investigación de Alzheimer"
+        "zh": "脉络丛与脑脊液的概念插画",
+        "en": "Concept illustration of choroid plexus and cerebrospinal fluid",
+        "es": "Ilustración conceptual de la investigación; no son datos experimentales."
       },
       "title": {
         "en": "Research dispatch: Choroid plexus remodeling and CSF-mediated clearance in Alzheimer's disease.",
@@ -426,15 +426,20 @@
         "en": "Read the paper",
         "zh": "查看论文",
         "es": "Leer el artículo"
+      },
+      "caption": {
+        "zh": "AI辅助概念插画 · 非实验数据",
+        "en": "AI-assisted editorial illustration · not experimental evidence",
+        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       }
     },
     {
       "date": "2026.06",
-      "image": "./assets/images/news/2026-acs-sensors-bodipy-ld-toc.png",
+      "image": "./assets/images/news/2026-microglia-editorial-v2.png",
       "imageAlt": {
-        "en": "ACS Sensors cover-style thumbnail for the BODIPY-LD research dispatch on microglial lipid-droplet remodeling",
-        "zh": "ACS Sensors 论文缩略图：BODIPY-LD 揭示小胶质细胞脂滴重塑的科研速递",
-        "es": "Miniatura tipo ACS Sensors para la nota de investigación sobre remodelación de gotas lipídicas en microglía con BODIPY-LD"
+        "zh": "小胶质细胞内脂滴的概念插画",
+        "en": "Concept illustration of lipid droplets in a microglial cell",
+        "es": "Ilustración conceptual de la investigación; no son datos experimentales."
       },
       "title": {
         "en": "Research dispatch: Panyi Hu and Shuo Guo co-first-author an ACS Sensors study revealing Aβ species-dependent lipid-droplet remodeling in microglia.",
@@ -451,15 +456,20 @@
         "en": "Read the paper",
         "zh": "查看论文",
         "es": "Leer el artículo"
+      },
+      "caption": {
+        "zh": "AI辅助概念插画 · 非实验数据",
+        "en": "AI-assisted editorial illustration · not experimental evidence",
+        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       }
     },
     {
       "date": "2026.06",
-      "image": "./assets/images/news/2026-snb-ld-ttp-nafld-lrp1-abeta-dispatch.png",
+      "image": "./assets/images/news/2026-hepatocyte-editorial-v2.png",
       "imageAlt": {
-        "en": "Illustration of LD-TTP imaging lipid droplets, LRP1 redistribution, and amyloid-beta uptake across NAFLD stages",
-        "zh": "LD-TTP 脂滴成像、LRP1 空间重排与 NAFLD 分期 Aβ 摄取变化示意图",
-        "es": "Ilustración de LD-TTP, redistribución de LRP1 y captación de Aβ durante NAFLD"
+        "zh": "肝细胞内脂滴的概念插画",
+        "en": "Concept illustration of lipid droplets in a hepatocyte",
+        "es": "Ilustración conceptual de la investigación; no son datos experimentales."
       },
       "title": {
         "en": "Research dispatch: Panyi Hu et al. report an LD-TTP AIEgen probe for reading the LD-LRP1-Aβ axis in NAFLD.",
@@ -476,6 +486,11 @@
         "en": "Read the dispatch",
         "zh": "查看速递",
         "es": "Leer la nota"
+      },
+      "caption": {
+        "zh": "AI辅助概念插画 · 非实验数据",
+        "en": "AI-assisted editorial illustration · not experimental evidence",
+        "es": "Ilustración conceptual asistida por IA · no es evidencia experimental"
       }
     },
     {
