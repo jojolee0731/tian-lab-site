@@ -1687,3 +1687,6 @@ strong {
 .partnership-text>div {
   max-width:76ch;
 }
+
+/* Research dispatch illustrations */
+.dispatch-figure{margin:0 0 1rem}.dispatch-figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:8px}.dispatch-figure figcaption{font-size:.75rem;color:#63716e;margin-top:.4rem}.news-short article p{font-size:.92rem;line-height:1.7}.news-archive .dispatch-figure{max-width:760px}

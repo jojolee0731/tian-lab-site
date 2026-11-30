@@ -1,6 +1,6 @@
 {
   "checked": "2026-09-19",
-  "authorization": "User authorized publication selection and official deployment in the current continuation; selection no longer waits for individual PI choices.",
+  "authorization": "User authorized publication selection and official deployment in the current continuation; selection no longer waits for individual PI choices. User explicitly requested these two illustrated updates on 2026-11-30.",
   "criteria": [
     "Prioritize verified PI authorship and primary-source identity evidence.",
     "Add six works supporting molecular tools, receptor mechanisms, material interfaces and clearance; also retain two verified neuroscience collaborations.",
@@ -15,7 +15,9 @@
     "10.1021/acs.analchem.5c05434",
     "10.1002/anie.202517752",
     "10.1038/s41586-025-10061-7",
-    "10.3389/fnagi.2025.1669405"
+    "10.3389/fnagi.2025.1669405",
+    "10.7150/thno.141380",
+    "10.1177/03635465261486945"
   ],
   "homepageRecentIds": [
     "advs-2026-nmdar-tcells",

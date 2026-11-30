@@ -2,6 +2,62 @@
   "checked": "2026-09-19",
   "items": [
     {
+      "id": "thno-2026-ruthenium",
+      "year": "2026",
+      "title": "A luminescent ruthenium complex modulates amyloid assembly and improves Aβ-associated functional deficits in Alzheimer’s disease models",
+      "authors": "Yusoh N. A., Yan Y., Chen D., Taylor A., Gao Y., Chen Y., Chen J., Gill M. R., Tian X.",
+      "journal": "Theranostics",
+      "doi": "10.7150/thno.141380",
+      "url": "https://www.thno.org/ms/acceptms",
+      "type": "research",
+      "topics": [
+        "imaging",
+        "clearance"
+      ],
+      "selected": false,
+      "recent": true,
+      "summary": {
+        "en": "Accepted; author manuscript publicly available in Online advance. A luminescent ruthenium complex links amyloid recognition and assembly modulation with improved functional outcomes in neuronal and acute Aβ-challenged zebrafish models. Intracerebral administration in fish does not demonstrate blood–brain barrier delivery or clinical efficacy.",
+        "zh": "已接收，作者稿已在 Online advance 提前公开。研究将发光钌配合物的淀粉样识别、聚集调控与神经细胞及急性Aβ损伤斑马鱼模型中的功能改善联系起来。鱼脑内给药结果不代表已验证跨血脑屏障递送或临床疗效。",
+        "es": "Aceptado; manuscrito de autor disponible en Online advance. Un complejo luminiscente de rutenio conecta reconocimiento y modulación del ensamblaje amiloide con mejoras funcionales en modelos neuronales y de pez cebra expuestos a Aβ. La administración intracerebral no demuestra transporte a través de la barrera hematoencefálica ni eficacia clínica."
+      },
+      "image": "./assets/images/news/thno-2026-ruthenium.png",
+      "imageAlt": {
+        "en": "Editorial concept illustration; not experimental data.",
+        "zh": "科研新闻概念插画，非实验图像。",
+        "es": "Ilustración conceptual; no son datos experimentales."
+      }
+    },
+    {
+      "id": "ajsm-2026-prp-pathway",
+      "year": "2026",
+      "title": "Clinical Pathway Management for Platelet-Rich Plasma Therapy in Kellgren-Lawrence Grade I and II Knee Osteoarthritis: A Prospective, Multicenter, Double-Blind Randomized Controlled Trial",
+      "authors": "Yang S., Wang H., Liu Y., Fu F., Xu P., Li Q., Li J., Tian X., Chen G.",
+      "journal": "The American Journal of Sports Medicine",
+      "doi": "10.1177/03635465261486945",
+      "url": "https://doi.org/10.1177/03635465261486945",
+      "volume": "54",
+      "pages": "3230–3245",
+      "publishedOnline": "2026-10-26",
+      "type": "clinical",
+      "topics": [
+        "imaging"
+      ],
+      "selected": false,
+      "recent": true,
+      "summary": {
+        "en": "A collaborative three-center randomized trial of 240 patients compared a standardized PRP pathway with conventional PRP care for early knee osteoarthritis. Pain and function improved more at 12 months with the pathway. Without a placebo arm, the trial does not isolate PRP efficacy or the contribution of individual pathway components.",
+        "zh": "合作研究在3家医院纳入240例早期膝骨关节炎患者，随机比较标准化PRP临床路径与常规PRP护理。标准化路径组12个月疼痛和功能改善更大。研究未设安慰剂组，不能单独判定PRP本身或某一流程环节的疗效。",
+        "es": "Un ensayo colaborativo aleatorizado en tres hospitales con 240 pacientes comparó una vía estandarizada de PRP con atención convencional para artrosis temprana de rodilla. A los 12 meses, la vía mostró mayores mejoras en dolor y función. Sin placebo, no permite aislar la eficacia del PRP ni de cada componente."
+      },
+      "image": "./assets/images/news/ajsm-2026-prp-pathway.png",
+      "imageAlt": {
+        "en": "Editorial concept illustration; not experimental data.",
+        "zh": "科研新闻概念插画，非实验图像。",
+        "es": "Ilustración conceptual; no son datos experimentales."
+      }
+    },
+    {
       "id": "acs-2026-lipid-droplets",
       "year": "2026",
       "title": "A Polarity-Sensitive Lipid Droplet Probe Reveals Aβ Species-Dependent Lipid Droplet Remodeling in Microglia",
@@ -572,6 +628,8 @@
     "srep-2015-lrp1"
   ],
   "recentIds": [
+    "thno-2026-ruthenium",
+    "ajsm-2026-prp-pathway",
     "advs-2026-nmdar-tcells",
     "snb-2026-mgo-abeta",
     "snb-2026-dual-lock-mito",
