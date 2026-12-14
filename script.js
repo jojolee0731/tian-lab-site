@@ -1,12 +1,20 @@
 /* Progressive enhancement. Research, people, and papers are in static HTML. */
 (() => {
   'use strict';
+  const root = document.documentElement;
   const toggle = document.querySelector('#menu-toggle');
   const nav = document.querySelector('#site-nav');
   const mobile = window.matchMedia('(max-width: 949px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const behind = [...document.querySelectorAll('main, .site-footer')];
+  const setMenu = open => {
+    nav.classList.toggle('is-open', open);
+    root.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    for (const part of behind) part.inert = open;   // the page behind an open menu takes no focus
+  };
   const closeMenu = (restoreFocus = false) => {
-    nav.classList.remove('is-open');
-    toggle.setAttribute('aria-expanded', 'false');
+    setMenu(false);
     if (restoreFocus) toggle.focus();
   };
   const syncMenu = () => {
@@ -14,13 +22,11 @@
     closeMenu();
   };
   if (toggle && nav) {
-    document.documentElement.classList.add('js');
+    root.classList.add('js');
     syncMenu();
     mobile.addEventListener('change', syncMenu);
     toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      nav.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
+      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') closeMenu(true);
@@ -29,6 +35,10 @@
       if (event.target.closest('a')) closeMenu();
     });
   }
+  const hashTarget = hash => {
+    try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
+    catch { return null; }
+  };
   const filters = document.querySelector('.filters');
   if (filters) {
     const year = document.querySelector('#filter-year');
@@ -44,7 +54,7 @@
         paper.hidden = !show;
         if (show) visible += 1;
       }
-      count.textContent = `${visible} ${count.dataset.label}`;
+      count.textContent = `${visible} ${visible === 1 && count.dataset.one ? count.dataset.one : count.dataset.label}`;
       empty.hidden = visible !== 0;
     };
     year.addEventListener('change', applyFilters);
@@ -54,12 +64,20 @@
       topic.value = 'all';
       applyFilters();
     });
-    // Direct paper links must remain visible after navigating within this page.
-    window.addEventListener('hashchange', () => {
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target?.classList.contains('paper-row') && target.hidden) {
-        year.value = 'all'; topic.value = 'all'; applyFilters(); target.scrollIntoView();
-      }
+    // Direct paper links must remain visible after navigating within this page, including a second
+    // activation of the same link, which changes nothing in the address and fires no hashchange.
+    const uncover = hash => {
+      const target = hashTarget(hash);
+      if (!target?.classList.contains('paper-row') || !target.hidden) return null;
+      year.value = 'all'; topic.value = 'all'; applyFilters();
+      return target;
+    };
+    window.addEventListener('hashchange', () => uncover(location.hash)?.scrollIntoView());
+    document.addEventListener('click', event => {
+      // only a plain activation in this tab; a modified click opens elsewhere and must leave the filters alone
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#paper-"]');
+      if (link) uncover(link.hash);
     });
     filters.hidden = false;
     applyFilters();
@@ -76,6 +94,123 @@
   if (document.body.dataset.page === 'index' && Object.hasOwn(legacy, location.hash.slice(1))) {
     location.replace(legacy[location.hash.slice(1)]);
   }
+
+  /* ---- design layer: nothing below is needed to read or reach any content ---- */
+  // The header clears once the page leaves the top; the light on the thread follows the scroll position.
+  const cssTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    document.body.classList.toggle('scrolled', window.scrollY > 24);
+    if (!cssTimeline && !calm.matches) {
+      const span = Math.max(1, root.scrollHeight - window.innerHeight);
+      root.style.setProperty('--travel', `${74 + (window.scrollY / span) * (window.innerHeight - 144)}px`);
+    }
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  // Sections cross into view once. Content above the fold and anchor targets are never held back.
+  if ('IntersectionObserver' in window && !calm.matches) {
+    const selector = '.heading, .theme-card, .story, .recent .paper-row, .news-short article, .member, .cover, .observed, .pi-card, .chamber-title, .chamber-copy, .callout, .join-ways, .news-archive article, .profile-section';
+    const target = hashTarget(location.hash);
+    const watcher = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); watcher.unobserve(entry.target); }
+    }, { rootMargin: '0px 0px -7% 0px' });
+    document.querySelectorAll(selector).forEach(element => {
+      if (element.getBoundingClientRect().top < window.innerHeight * .92) return;
+      if (target && (element === target || element.contains(target) || target.contains(element))) return;
+      const order = [...element.parentElement.children].indexOf(element);
+      element.style.setProperty('--d', `${Math.min(order % 4, 3) * 0.07}s`);
+      element.classList.add('rv');
+      watcher.observe(element);
+    });
+    window.addEventListener('hashchange', () => document.querySelectorAll('.rv:not(.in)').forEach(element => {
+      if (element.getBoundingClientRect().top < window.innerHeight) element.classList.add('in');
+    }));
+  }
+
+  // Publication index: name the paper under the pointer or the keyboard focus. The 26 lines are one tab stop;
+  // arrow keys, Home and End move along them (without this script every line stays in the tab order).
+  const readout = document.querySelector('.spectrum-readout');
+  if (readout) {
+    const strip = document.querySelector('.spectrum ol');
+    const lines = [...strip.querySelectorAll('a')];
+    const show = event => {
+      const line = event.target.closest('a');
+      if (line) { readout.hidden = false; readout.textContent = line.title; }
+    };
+    // Layout shifts under a stationary pointer must not overwrite keyboard focus.
+    strip.addEventListener('pointermove', show);
+    strip.addEventListener('focusin', show);
+    lines.forEach((line, index) => { line.tabIndex = index === lines.length - 1 ? 0 : -1; });
+    strip.addEventListener('keydown', event => {
+      const at = lines.indexOf(document.activeElement);
+      const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: lines.length - 1 }[event.key];
+      if (at < 0 || to === undefined || !lines[to]) return;
+      event.preventDefault();
+      lines[at].tabIndex = -1; lines[to].tabIndex = 0; lines[to].focus();
+    });
+  }
+
+  // Recordings: quiet play/pause and full-screen controls, placed in the caption so nothing covers the picture or
+  // its scale bar. They start only while on screen, never when motion is reduced, and never again after the
+  // visitor has paused them. Without this script the native controls remain.
+  const films = [...document.querySelectorAll('.observed video')];
+  const onScreen = new WeakSet();
+  for (const film of films) {
+    const figure = film.closest('figure');
+    const name = film.getAttribute('aria-label');
+    const make = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'film-toggle'; return b; };
+    const button = make(), larger = make();
+    const sync = () => {
+      const label = film.paused ? figure.dataset.play : figure.dataset.pause;
+      button.textContent = label;
+      button.setAttribute('aria-label', `${label}: ${name}`);
+    };
+    button.addEventListener('click', () => {
+      if (film.paused) { delete film.dataset.held; film.play().catch(() => {}); }
+      else { film.dataset.held = '1'; film.pause(); }
+    });
+    larger.textContent = figure.dataset.full;
+    larger.setAttribute('aria-label', `${figure.dataset.full}: ${name}`);
+    larger.addEventListener('click', () => {
+      const enter = film.requestFullscreen || film.webkitRequestFullscreen;
+      if (enter) Promise.resolve(enter.call(film)).catch(() => {});
+      else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();   // iPhone
+    });
+    film.addEventListener('play', sync); film.addEventListener('pause', sync);
+    const controls = document.createElement('div'); controls.className = 'film-controls';
+    controls.append(button, larger);
+    film.removeAttribute('controls'); figure.querySelector('figcaption').append(controls); sync();
+  }
+  // at full size the browser's own controls return, so the visitor can scrub and read the scale bar
+  for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+    document.addEventListener(type, () => {
+      const full = document.fullscreenElement || document.webkitFullscreenElement;
+      films.forEach(film => { film.controls = full === film; });
+    });
+  }
+  if (films.length && 'IntersectionObserver' in window) {
+    const stage = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          onScreen.add(entry.target);
+          if (!entry.target.dataset.held && !calm.matches) entry.target.play().catch(() => {});
+        } else { onScreen.delete(entry.target); entry.target.pause(); }
+      }
+    }, { threshold: .45 });
+    films.forEach(film => stage.observe(film));
+  }
+  // Reduced motion switched on while the page is open: stop the recordings, show everything.
+  // Switched off again: recordings on screen resume unless the visitor paused them.
+  calm.addEventListener('change', () => {
+    if (calm.matches) {
+      films.forEach(film => film.pause());
+      document.querySelectorAll('.rv').forEach(element => element.classList.add('in'));
+    } else films.forEach(film => { if (onScreen.has(film) && !film.dataset.held) film.play().catch(() => {}); });
+  });
+
   // Preserve the existing production analytics property without tracking local QA.
   if (location.hostname === 'jojolee0731.github.io' && location.pathname.startsWith('/tian-lab-site/')) {
     window.dataLayer = window.dataLayer || [];

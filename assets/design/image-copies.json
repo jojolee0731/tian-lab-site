@@ -1,0 +1,58 @@
+{
+ "assets/images/advanced-materials-2020-cover.jpg": {
+  "copy": "assets/images/design/opt/advanced-materials-2020-cover.webp",
+  "sha256": "ad4d77802c47d4cde8a535e6899a090f0ade06062ce3363b8e68e2eb36ab91c8"
+ },
+ "assets/images/analytical-chemistry-2025-cover.jpg": {
+  "copy": "assets/images/design/opt/analytical-chemistry-2025-cover.webp",
+  "sha256": "19509bda50c7ec551fda0a821a43d914c085f03079420119abed99a135a4f851"
+ },
+ "assets/images/chem-soc-rev-2025-cover.jpg": {
+  "copy": "assets/images/design/opt/chem-soc-rev-2025-cover.webp",
+  "sha256": "52a1ea4259956322fc6597590f71a4416282a9c51198b17dd6910a59aa409f54"
+ },
+ "assets/images/medcomm-2025-cover.jpg": {
+  "copy": "assets/images/design/opt/medcomm-2025-cover.webp",
+  "sha256": "f8ec5f2695a7434aa445b5b5d6ad88b57cef234e1457f7d7b5986e0b335eb4e8"
+ },
+ "assets/images/news/2026-choroid-editorial-v2.png": {
+  "copy": "assets/images/design/opt/news__2026-choroid-editorial-v2.webp",
+  "sha256": "66ee28fe300684290f97b21417574ac9947390ad2e400c08f8206cef995475d7"
+ },
+ "assets/images/news/2026-hepatocyte-editorial-v2.png": {
+  "copy": "assets/images/design/opt/news__2026-hepatocyte-editorial-v2.webp",
+  "sha256": "1dd9c141222645acfa997f61c639d2f04e8030ba01107948877856d3ab470a83"
+ },
+ "assets/images/news/2026-microglia-editorial-v2.png": {
+  "copy": "assets/images/design/opt/news__2026-microglia-editorial-v2.webp",
+  "sha256": "f24c34bf39a6f98d9835850e1e74d03386a14b823dd28de036dabe83142e6b4d"
+ },
+ "assets/images/news/ajsm-2026-prp-pathway.png": {
+  "copy": "assets/images/design/opt/news__ajsm-2026-prp-pathway.webp",
+  "sha256": "a1ff74446154dee67342aac2602631a715ccb6d1502fb6bb6f2574050361b6dd"
+ },
+ "assets/images/news/thno-2026-ruthenium.png": {
+  "copy": "assets/images/design/opt/news__thno-2026-ruthenium.webp",
+  "sha256": "fdee9a73f783bf68b43bb391b34263a54b6866813e515c01f788329e173360d5"
+ },
+ "assets/images/people/02-member.jpg": {
+  "copy": "assets/images/design/opt/people__02-member.webp",
+  "sha256": "7e8d1ffa9593e9919467eb87d748bc9922aa09dd7df188b9f895217baadfeb5d"
+ },
+ "assets/images/people/17-member.jpg": {
+  "copy": "assets/images/design/opt/people__17-member.webp",
+  "sha256": "6577863230f4d7f576fca9a7b7133259e70f932d966032131f21ea10ac35015b"
+ },
+ "assets/images/people/25-member.jpg": {
+  "copy": "assets/images/design/opt/people__25-member.webp",
+  "sha256": "5025b4393c07deade377d8773a3ff65a6a726fd5a6ad6d13c1e90ac34ae4815f"
+ },
+ "assets/images/people/36-akhil-venugopal.jpeg": {
+  "copy": "assets/images/design/opt/people__36-akhil-venugopal.webp",
+  "sha256": "535b0b58880a691966b795cced87dd91fe00685627180d8c81e9641854544737"
+ },
+ "assets/images/people/xiaohe-tian-pi-20260920.png": {
+  "copy": "assets/images/design/opt/people__xiaohe-tian-pi-20260920.webp",
+  "sha256": "a71c92b1755833ac51f13c1695490bd9229fd98866814b179966e9683ce9304f"
+ }
+}

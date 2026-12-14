@@ -14,22 +14,31 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jojolee0731.github.io/tian-lab-site/zh/join.html">
 <meta property="og:image" content="https://jojolee0731.github.io/tian-lab-site/assets/images/sttt-2025-november-cover.jpg">
-<meta name="theme-color" content="#142829">
+<meta name="theme-color" content="#0a0908">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=threshold-20260920">
-<link rel="stylesheet" href="../styles.css">
-<script src="../script.js" defer>
+<link rel="preload" href="../assets/design/fonts/BodoniModa-VF-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/design/fonts/Michroma-Regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>for(const t of['pageswap','pagereveal'])addEventListener(t,e=>{const v=e.viewTransition;if(v)for(const p of[v.ready,v.finished,v.updateCallbackDone])p&&p.catch(()=>{})})</script>
+<link rel="stylesheet" href="../styles.css?v=63ed6e998509">
+<script src="../script.js?v=0c175f5d46ea" defer>
 </script>
 </head>
-<body data-page="join">
+<body data-page="join" data-lang="zh">
 <a class="skip-link" href="#main">跳至正文</a>
+<div class="thread" aria-hidden="true">
+<i>
+</i>
+</div>
 <header class="site-header">
 <div class="header-inner">
 <a class="brand" href="index.html" aria-label="Tian Lab 首页">
 <img class="brand-mark" src="../assets/logo-mark.svg?v=threshold-20260920" width="40" height="40" alt="" aria-hidden="true">
-<span>Tian Lab<small>脑屏障与分子影像</small>
+<span class="brand-name">Tian Lab<small>脑屏障与分子影像</small>
 </span>
 </a>
-<button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>导航菜单 <span aria-hidden="true">☰</span>
+<button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>导航菜单 <span aria-hidden="true">
+</span>
 </button>
 <div id="site-nav">
 <nav aria-label="主导航">
@@ -40,23 +49,34 @@
 <a href="collaborate.html">学术合作</a>
 </nav>
 <nav class="language-nav" aria-label="语言">
-<a href="../join.html" lang="en" hreflang="en">English</a>
-<a href="../zh/join.html" lang="zh" hreflang="zh" aria-current="true">中文</a>
-<a href="../es/join.html" lang="es" hreflang="es">Español</a>
+<a href="../join.html" lang="en" hreflang="en" aria-label="English" data-short="EN">
+<span class="lang-full">English</span>
+</a>
+<a href="../zh/join.html" lang="zh" hreflang="zh" aria-current="true" aria-label="中文" data-short="中文">
+<span class="lang-full">中文</span>
+</a>
+<a href="../es/join.html" lang="es" hreflang="es" aria-label="Español" data-short="ES">
+<span class="lang-full">Español</span>
+</a>
 </nav>
 </div>
 </div>
 </header>
 <main id="main" tabindex="-1">
-<section class="section page-intro narrow">
-<div class="section-heading">
-<p class="eyebrow">加入我们</p>
+<section class="band night intro intro-narrow">
+<div class="wrap">
+<div class="heading">
+<p class="eyebrow">
+<span>加入我们</span>
+</p>
 <h1>带着问题，寻找适合自己的研究方向。</h1>
 <p class="lede">先了解研究方向与论文，再告诉我们：你对哪个问题感兴趣，已有经历与它有什么联系。</p>
 </div>
+</div>
 </section>
-<section class="section join-grid">
-<div>
+<section class="band plate crossing join-grid">
+<div class="wrap">
+<div class="join-ways">
 <h2>可以咨询的方向</h2>
 <ul class="prose-list">
 <li>研究生学习：说明拟申请学位、已有研究准备和感兴趣的问题。</li>
@@ -78,23 +98,27 @@
 <a class="button" href="mailto:xiaohe.t@wchscu.cn?subject=Tian%20Lab%20%E2%80%94%20research%20enquiry">联系田肖和老师 <span aria-hidden="true">↗</span>
 </a>
 </div>
+</div>
 </section>
-<section class="section narrow">
+<section class="band night crossing before-applying narrow">
+<div class="wrap">
 <h2>正式申请前</h2>
 <p>请与 PI 沟通研究匹配度、指导安排及实际要求。正式申请仍需遵循大学或医院的相关流程。</p>
 <div class="link-list">
 <a href="https://yjs.cd120.com/">华西研究生教育 ↗</a>
 <a href="https://yz.scu.edu.cn/">四川大学研究生招生 ↗</a>
 </div>
+</div>
 </section>
 </main>
 <footer class="site-footer">
-<div>
+<div class="wrap">
+<div class="footer-lead">
 <a class="footer-brand" href="index.html">Tian Lab</a>
 <p>四川大学华西医院<br>华西磁共振影像研究所 · 放射科<br>中国 · 成都</p>
 </div>
-<div>
-<a href="mailto:xiaohe.t@wchscu.cn">xiaohe.t@wchscu.cn</a>
+<div class="footer-reach">
+<a class="footer-mail" href="mailto:xiaohe.t@wchscu.cn">xiaohe.t@wchscu.cn</a>
 <div class="footer-links">
 <a class="" href="join.html">加入我们<span aria-hidden="true"> ↗</span>
 </a>
@@ -105,6 +129,8 @@
 <a href="../members/">成员登录</a>
 <a href="../journal-desk/">期刊投稿导航 ↗</a>
 </div>
+</div>
+<p class="colophon">字体：Bodoni Moda、Michroma、IBM Plex Mono。</p>
 </div>
 </footer>
 </body>

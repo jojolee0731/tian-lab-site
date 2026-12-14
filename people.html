@@ -14,22 +14,31 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jojolee0731.github.io/tian-lab-site/people.html">
 <meta property="og:image" content="https://jojolee0731.github.io/tian-lab-site/assets/images/sttt-2025-november-cover.jpg">
-<meta name="theme-color" content="#142829">
+<meta name="theme-color" content="#0a0908">
+<meta name="color-scheme" content="dark">
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=threshold-20260920">
-<link rel="stylesheet" href="./styles.css">
-<script src="./script.js" defer>
+<link rel="preload" href="./assets/design/fonts/BodoniModa-VF-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/design/fonts/Michroma-Regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>for(const t of['pageswap','pagereveal'])addEventListener(t,e=>{const v=e.viewTransition;if(v)for(const p of[v.ready,v.finished,v.updateCallbackDone])p&&p.catch(()=>{})})</script>
+<link rel="stylesheet" href="./styles.css?v=63ed6e998509">
+<script src="./script.js?v=0c175f5d46ea" defer>
 </script>
 </head>
-<body data-page="people">
+<body data-page="people" data-lang="en">
 <a class="skip-link" href="#main">Skip to content</a>
+<div class="thread" aria-hidden="true">
+<i>
+</i>
+</div>
 <header class="site-header">
 <div class="header-inner">
 <a class="brand" href="index.html" aria-label="Tian Lab home">
 <img class="brand-mark" src="./assets/logo-mark.svg?v=threshold-20260920" width="40" height="40" alt="" aria-hidden="true">
-<span>Tian Lab<small>Brain barriers &amp; molecular imaging</small>
+<span class="brand-name">Tian Lab<small>Brain barriers &amp; molecular imaging</small>
 </span>
 </a>
-<button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu <span aria-hidden="true">☰</span>
+<button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu <span aria-hidden="true">
+</span>
 </button>
 <div id="site-nav">
 <nav aria-label="Main navigation">
@@ -40,27 +49,39 @@
 <a href="collaborate.html">Collaborate</a>
 </nav>
 <nav class="language-nav" aria-label="Language">
-<a href="./people.html" lang="en" hreflang="en" aria-current="true">English</a>
-<a href="./zh/people.html" lang="zh" hreflang="zh">中文</a>
-<a href="./es/people.html" lang="es" hreflang="es">Español</a>
+<a href="./people.html" lang="en" hreflang="en" aria-current="true" aria-label="English" data-short="EN">
+<span class="lang-full">English</span>
+</a>
+<a href="./zh/people.html" lang="zh" hreflang="zh" aria-label="中文" data-short="中文">
+<span class="lang-full">中文</span>
+</a>
+<a href="./es/people.html" lang="es" hreflang="es" aria-label="Español" data-short="ES">
+<span class="lang-full">Español</span>
+</a>
 </nav>
 </div>
 </div>
 </header>
 <main id="main" tabindex="-1">
-<section class="section page-intro">
-<div class="section-heading">
+<section class="band night intro intro-people">
+<div class="wrap">
+<div class="heading">
 <h1>People</h1>
 <p class="lede">Researchers from different disciplines working together on brain barriers, molecular tools, and disease imaging.</p>
 </div>
 <article class="pi-card" id="pi">
-<div class="pi-portrait">
-<img src="./assets/images/people/xiaohe-tian-pi-20260920.png" alt="Prof. Xiaohe Tian" class="" width="800" height="800" loading="lazy" decoding="async">
+<div class="pi-portrait portrait">
+<picture>
+<source srcset="./assets/images/design/opt/people__xiaohe-tian-pi-20260920.webp" type="image/webp">
+<img src="./assets/images/people/xiaohe-tian-pi-20260920.png" alt="Prof. Xiaohe Tian" class="" width="1024" height="1536" loading="lazy" decoding="async">
+</picture>
 </div>
-<div>
-<p class="eyebrow">Principal investigator</p>
+<div class="pi-copy">
+<p class="eyebrow">
+<span>Principal investigator</span>
+</p>
 <h2>Xiaohe Tian, PhD</h2>
-<p>Professor / Principal Investigator / PhD Supervisor</p>
+<p class="member-role">Professor / Principal Investigator / PhD Supervisor</p>
 <p>Xiaohe Tian leads Tian Lab at West China Hospital, Sichuan University. His research connects brain barrier transport, multivalent interface design and molecular imaging to questions in neurodegenerative disease and nanomedicine. He trained at Anhui University and the University of Sheffield, followed by postdoctoral research in chemistry at University College London.</p>
 <div class="link-list">
 <a href="https://yjs.cd120.com/contents/979/2630.html">West China advisor profile ↗</a>
@@ -97,13 +118,18 @@
 <a href="#admin">Lab administration <span>1</span>
 </a>
 </nav>
+</div>
 </section>
-<section class="section people-section" id="clinical">
-<h2>Clinical research members</h2>
+<section class="band plate people-section crossing" id="clinical">
+<div class="wrap">
+<h2>Clinical research members <span class="count">01</span>
+</h2>
 <div class="people-grid">
 <article class="member " id="person-member-37">
-<img src="./assets/images/people/37-shuo-guo.jpeg" alt="Shuo Guo" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/37-shuo-guo.jpeg" alt="Shuo Guo" class="" width="214" height="303" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Shuo Guo</h3>
 <p class="member-role">Attending Physician · Assistant Researcher</p>
 <p class="member-focus">Biomarker Research in Neurodegenerative Diseases</p>
@@ -120,13 +146,18 @@
 </div>
 </article>
 </div>
+</div>
 </section>
-<section class="section people-section" id="postdoc">
-<h2>Postdoctoral researchers</h2>
+<section class="band plate people-section" id="postdoc">
+<div class="wrap">
+<h2>Postdoctoral researchers <span class="count">07</span>
+</h2>
 <div class="people-grid">
 <article class="member " id="person-member-08">
-<img src="./assets/images/people/07-nur-aininie-binti-yusoh.jpg" alt="Nur Aininie Binti Yusoh" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/07-nur-aininie-binti-yusoh.jpg" alt="Nur Aininie Binti Yusoh" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Nur Aininie Binti Yusoh</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">Ruthenium(II) complexes targeting Aβ aggregation in Alzheimer’s disease</p>
@@ -143,8 +174,10 @@
 </div>
 </article>
 <article class="member " id="person-member-10">
-<img src="./assets/images/people/09-member.jpg" alt="杨顺杰" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/09-member.jpg" alt="杨顺杰" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>杨顺杰</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">Novel nanomaterials for osteoarthritis treatment</p>
@@ -161,8 +194,10 @@
 </div>
 </article>
 <article class="member " id="person-member-13">
-<img src="./assets/images/people/12-member.jpg" alt="罗玉翎" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/12-member.jpg" alt="罗玉翎" class="" width="960" height="1200" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>罗玉翎</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">Depression and circadian rhythms</p>
@@ -179,8 +214,10 @@
 </div>
 </article>
 <article class="member " id="person-member-15">
-<img src="./assets/images/people/14-hu-panyi-20260918.jpg" alt="Panyi Hu" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/14-hu-panyi-20260918.jpg" alt="Panyi Hu" class="" width="1280" height="1280" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Panyi Hu</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">Nanomaterials and small-molecule fluorescent probes for liver disease research</p>
@@ -197,8 +234,10 @@
 </div>
 </article>
 <article class="member " id="person-member-22">
-<img src="./assets/images/people/21-member.jpg" alt="Zhendong Xie" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/21-member.jpg" alt="Zhendong Xie" class="" width="960" height="1200" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Zhendong Xie</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">Multivalent targeted drug design and computational biology</p>
@@ -215,8 +254,10 @@
 </div>
 </article>
 <article class="member " id="person-member-31">
-<img src="./assets/images/people/31-yang-yijing.jpg" alt="杨怡璟" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/31-yang-yijing.jpg" alt="杨怡璟" class="" width="428" height="485" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>杨怡璟</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">First-principles molecular dynamics, graph theory and topology</p>
@@ -233,8 +274,13 @@
 </div>
 </article>
 <article class="member " id="person-member-36">
-<img src="./assets/images/people/36-akhil-venugopal.jpeg" alt="Akhil Venugopal" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<picture>
+<source srcset="./assets/images/design/opt/people__36-akhil-venugopal.webp" type="image/webp">
+<img src="./assets/images/people/36-akhil-venugopal.jpeg" alt="Akhil Venugopal" class="" width="896" height="1476" loading="lazy" decoding="async">
+</picture>
+</div>
+<div class="member-copy">
 <h3>Akhil Venugopal</h3>
 <p class="member-role">Postdoctoral Fellow</p>
 <p class="member-focus">Engineering Multivalent Polymeric Nanocarriers for Precision Nanomedicine</p>
@@ -251,13 +297,18 @@
 </div>
 </article>
 </div>
+</div>
 </section>
-<section class="section people-section" id="student">
-<h2>Research students</h2>
+<section class="band plate people-section" id="student">
+<div class="wrap">
+<h2>Research students <span class="count">23</span>
+</h2>
 <div class="people-grid">
 <article class="member " id="person-member-01">
-<img src="./assets/images/people/01-member.jpg" alt="Liping Su" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/01-member.jpg" alt="Liping Su" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Liping Su</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Fluorescence imaging and targeted drug delivery</p>
@@ -274,8 +325,13 @@
 </div>
 </article>
 <article class="member " id="person-member-02">
-<img src="./assets/images/people/02-member.jpg" alt="Pan Xiang" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<picture>
+<source srcset="./assets/images/design/opt/people__02-member.webp" type="image/webp">
+<img src="./assets/images/people/02-member.jpg" alt="Pan Xiang" class="" width="959" height="1200" loading="lazy" decoding="async">
+</picture>
+</div>
+<div class="member-copy">
 <h3>Pan Xiang</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Therapeutic approaches to neurodegenerative diseases</p>
@@ -292,8 +348,10 @@
 </div>
 </article>
 <article class="member " id="person-member-03">
-<img src="./assets/images/people/29-member.jpg" alt="Jinfeng Liu" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/29-member.jpg" alt="Jinfeng Liu" class="" width="968" height="1200" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Jinfeng Liu</h3>
 <p class="member-role">Master&#x27;s student</p>
 <p class="member-focus">Epidermal lipid metabolism</p>
@@ -310,8 +368,10 @@
 </div>
 </article>
 <article class="member " id="person-member-04">
-<img src="./assets/images/people/03-member.jpg" alt="Zihao Lu" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/03-member.jpg" alt="Zihao Lu" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Zihao Lu</h3>
 <p class="member-role">Master&#x27;s student</p>
 <p class="member-focus">Multimodal magnetic resonance imaging in mice</p>
@@ -328,8 +388,10 @@
 </div>
 </article>
 <article class="member " id="person-member-05">
-<img src="./assets/images/people/04-member.jpg" alt="陈丹丹" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/04-member.jpg" alt="陈丹丹" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>陈丹丹</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Applications of multivalent targeted drugs</p>
@@ -346,8 +408,10 @@
 </div>
 </article>
 <article class="member " id="person-member-06">
-<img src="./assets/images/people/05-member.jpg" alt="易烜" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/05-member.jpg" alt="易烜" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>易烜</h3>
 <p class="member-role">Undergraduate student</p>
 <p class="member-focus">Nanoscale fluid dynamics simulations</p>
@@ -364,8 +428,10 @@
 </div>
 </article>
 <article class="member " id="person-member-07">
-<img src="./assets/images/people/06-member.jpg" alt="Yuepeng Deng" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/06-member.jpg" alt="Yuepeng Deng" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Yuepeng Deng</h3>
 <p class="member-role">Master&#x27;s student</p>
 <p class="member-focus">The glymphatic system in Alzheimer’s disease</p>
@@ -382,8 +448,10 @@
 </div>
 </article>
 <article class="member " id="person-member-09">
-<img src="./assets/images/people/08-member.jpg" alt="田诗菡" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/08-member.jpg" alt="田诗菡" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>田诗菡</h3>
 <p class="member-role">Master&#x27;s student</p>
 <p class="member-focus">Multimodal magnetic resonance imaging in Alzheimer’s disease</p>
@@ -400,8 +468,10 @@
 </div>
 </article>
 <article class="member " id="person-member-14">
-<img src="./assets/images/people/13-member.jpg" alt="李剑雨" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/13-member.jpg" alt="李剑雨" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>李剑雨</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Psychiatric neuroimaging for predicting disease onset, diagnosis and treatment outcomes</p>
@@ -418,8 +488,10 @@
 </div>
 </article>
 <article class="member " id="person-member-16">
-<img src="./assets/images/people/15-member.jpg" alt="刘懿炜" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/15-member.jpg" alt="刘懿炜" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>刘懿炜</h3>
 <p class="member-role">Undergraduate student</p>
 <details>
@@ -435,8 +507,10 @@
 </div>
 </article>
 <article class="member " id="person-member-17">
-<img src="./assets/images/people/16-member.jpg" alt="郭林琳" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/16-member.jpg" alt="郭林琳" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>郭林琳</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">FAPI PET imaging of neuroinflammation</p>
@@ -453,8 +527,13 @@
 </div>
 </article>
 <article class="member " id="person-member-18">
-<img src="./assets/images/people/17-member.jpg" alt="杨靖" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<picture>
+<source srcset="./assets/images/design/opt/people__17-member.webp" type="image/webp">
+<img src="./assets/images/people/17-member.jpg" alt="杨靖" class="" width="960" height="1200" loading="lazy" decoding="async">
+</picture>
+</div>
+<div class="member-copy">
 <h3>杨靖</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Multimodal imaging of multivalent targeted drugs in neurodegenerative diseases</p>
@@ -471,8 +550,10 @@
 </div>
 </article>
 <article class="member " id="person-member-19">
-<img src="./assets/images/people/18-member.jpg" alt="Youxiang Ren" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/18-member.jpg" alt="Youxiang Ren" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Youxiang Ren</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Nanomaterials and small-molecule fluorescent probes for liver disease research</p>
@@ -489,8 +570,10 @@
 </div>
 </article>
 <article class="member " id="person-member-20">
-<img src="./assets/images/people/19-member.jpg" alt="尹宏鹭" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/19-member.jpg" alt="尹宏鹭" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>尹宏鹭</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Phenotype targeting with multivalent peptide-ligand nanoparticles</p>
@@ -507,8 +590,10 @@
 </div>
 </article>
 <article class="member " id="person-member-21">
-<img src="./assets/images/people/20-member.jpg" alt="罗其彬" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/20-member.jpg" alt="罗其彬" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>罗其彬</h3>
 <p class="member-role">Master&#x27;s student</p>
 <p class="member-focus">Temozolomide (TMZ) resistance in glioma</p>
@@ -525,8 +610,10 @@
 </div>
 </article>
 <article class="member " id="person-member-24">
-<img src="./assets/images/people/23-member.jpg" alt="胡磊" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/23-member.jpg" alt="胡磊" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>胡磊</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Fluorescent probes and bioimaging</p>
@@ -543,8 +630,10 @@
 </div>
 </article>
 <article class="member " id="person-member-25">
-<img src="./assets/images/people/24-member.jpg" alt="刘尚可" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/24-member.jpg" alt="刘尚可" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>刘尚可</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Skin ageing</p>
@@ -561,8 +650,13 @@
 </div>
 </article>
 <article class="member " id="person-member-26">
-<img src="./assets/images/people/25-member.jpg" alt="樊磊" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<picture>
+<source srcset="./assets/images/design/opt/people__25-member.webp" type="image/webp">
+<img src="./assets/images/people/25-member.jpg" alt="樊磊" class="" width="959" height="1200" loading="lazy" decoding="async">
+</picture>
+</div>
+<div class="member-copy">
 <h3>樊磊</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Nanomaterials for osteoarthritis treatment</p>
@@ -579,8 +673,10 @@
 </div>
 </article>
 <article class="member " id="person-member-27">
-<img src="./assets/images/people/26-member.jpg" alt="许家瑞" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/26-member.jpg" alt="许家瑞" class="" width="960" height="1200" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>许家瑞</h3>
 <p class="member-role">Master&#x27;s student</p>
 <p class="member-focus">Nanomaterials and small-molecule fluorescent probes for liver disease research</p>
@@ -597,8 +693,10 @@
 </div>
 </article>
 <article class="member " id="person-member-28">
-<img src="./assets/images/people/27-member.jpg" alt="周冠宇" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/27-member.jpg" alt="周冠宇" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>周冠宇</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Multivalent ApoE topology and neurovascular homeostasis remodelling in Alzheimer’s disease</p>
@@ -615,8 +713,10 @@
 </div>
 </article>
 <article class="member " id="person-member-30">
-<img src="./assets/images/people/30-zhang-shuran.jpg" alt="张舒然" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/30-zhang-shuran.jpg" alt="张舒然" class="" width="857" height="1200" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>张舒然</h3>
 <p class="member-role">Undergraduate student</p>
 <p class="member-focus">Neuroinflammation and Alzheimer’s disease pathology</p>
@@ -633,8 +733,10 @@
 </div>
 </article>
 <article class="member " id="person-member-32">
-<img src="./assets/images/people/32-wang-xingcheng.jpg" alt="王兴澄" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/32-wang-xingcheng.jpg" alt="王兴澄" class="" width="900" height="1200" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>王兴澄</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">AI-driven protein conformational modelling and molecular interaction calculations for targeted molecules</p>
@@ -651,8 +753,10 @@
 </div>
 </article>
 <article class="member " id="person-member-34">
-<img src="./assets/images/people/34-xing-yikai.jpg" alt="邢亿开" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/34-xing-yikai.jpg" alt="邢亿开" class="" width="250" height="350" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>邢亿开</h3>
 <p class="member-role">Doctoral student</p>
 <p class="member-focus">Pulmonary interstitial fibrosis</p>
@@ -669,13 +773,18 @@
 </div>
 </article>
 </div>
+</div>
 </section>
-<section class="section people-section" id="staff">
-<h2>Technical team</h2>
+<section class="band plate people-section" id="staff">
+<div class="wrap">
+<h2>Technical team <span class="count">04</span>
+</h2>
 <div class="people-grid">
 <article class="member " id="person-member-35">
-<img src="./assets/images/people/35-member.jpg" alt="陶怡然" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/35-member.jpg" alt="陶怡然" class="" width="1280" height="1280" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>陶怡然</h3>
 <p class="member-role">Senior Experimentalist · PhD in Pharmacology</p>
 <p class="member-focus">Preparation and pharmacological efficacy studies of antibodies and antibody–drug conjugates</p>
@@ -693,8 +802,10 @@
 </div>
 </article>
 <article class="member " id="person-member-33">
-<img src="./assets/images/people/33-li-qing.jpg" alt="李晴" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/33-li-qing.jpg" alt="李晴" class="" width="150" height="210" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>李晴</h3>
 <p class="member-role">Technician</p>
 <p class="member-role member-lab">West China Xiamen · Nanoneuroscience Laboratory</p>
@@ -712,8 +823,10 @@
 </div>
 </article>
 <article class="member " id="person-member-12">
-<img src="./assets/images/people/11-member.jpg" alt="Rui Zhao" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/11-member.jpg" alt="Rui Zhao" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>Rui Zhao</h3>
 <p class="member-role">Research Assistant</p>
 <details>
@@ -729,8 +842,10 @@
 </div>
 </article>
 <article class="member " id="person-member-23">
-<img src="./assets/images/people/22-member.jpg" alt="高健" class="" width="800" height="800" loading="lazy" decoding="async">
-<div>
+<div class="portrait">
+<img src="./assets/images/people/22-member.jpg" alt="高健" class="" width="720" height="900" loading="lazy" decoding="async">
+</div>
+<div class="member-copy">
 <h3>高健</h3>
 <p class="member-role">Research Assistant</p>
 <p class="member-focus">Establishment of primary organoids</p>
@@ -747,49 +862,64 @@
 </div>
 </article>
 </div>
+</div>
 </section>
-<section class="section admin-card" id="admin">
-<img src="./assets/images/people/10-member.jpg" alt="Xiangmiao Chen" class="" width="800" height="800" loading="lazy" decoding="async">
+<section class="band plate admin-card" id="admin">
+<div class="wrap">
+<div class="portrait">
+<img src="./assets/images/people/10-member.jpg" alt="Xiangmiao Chen" class="" width="960" height="1200" loading="lazy" decoding="async">
+</div>
 <div id="person-member-11">
-<p class="eyebrow">Lab administration</p>
+<p class="eyebrow">
+<span>Lab administration</span>
+</p>
 <h2>Xiangmiao Chen</h2>
-<p>Research Administrative Assistant</p>
+<p class="member-role">Research Administrative Assistant</p>
 <p>Onboarding, scheduling, internal coordination, reimbursements and routine lab matters.</p>
 <a href="mailto:xiangm_chen@foxmail.com">xiangm_chen@foxmail.com</a>
 <a class="quiet-link profile-member-link" href="person-member-11.html">Personal page<span aria-hidden="true"> ↗</span>
 </a>
 </div>
+</div>
 </section>
-<section class="section culture">
+<section class="band night crossing culture">
+<div class="wrap">
 <div>
-<div class="section-heading">
+<div class="heading">
+<p class="eyebrow">
+<span class="idx">01</span>
+</p>
 <h2>Beyond the bench</h2>
 <p class="lede">Music is part of Xiaohe Tian’s life outside research. The lab’s original “Nanoneuroscience in Rhythm” identity lives here, alongside the people behind the science.</p>
 </div>
 </div>
-<figure>
-<img src="./assets/images/xiaohe-tian-drummer-hero.jpg" alt="Xiaohe Tian playing drums" class="" width="800" height="800" loading="lazy" decoding="async">
-</figure>
-</section>
-<section class="section action-band">
-<div class="section-heading">
-<h2>A question worth exploring together.</h2>
+<figure class="exhibit">
+<div class="exhibit-image">
+<img src="./assets/images/xiaohe-tian-drummer-hero.jpg" alt="Xiaohe Tian playing drums" class="" width="1080" height="720" loading="lazy" decoding="async">
 </div>
+</figure>
+</div>
+</section>
+<section class="band night crossing action-band">
+<div class="wrap">
+<h2>A question worth exploring together.</h2>
 <div class="action-links">
 <a class="button" href="join.html">Join<span aria-hidden="true"> ↗</span>
 </a>
 <a class="button button-outline" href="collaborate.html">Collaborate<span aria-hidden="true"> ↗</span>
 </a>
 </div>
+</div>
 </section>
 </main>
 <footer class="site-footer">
-<div>
+<div class="wrap">
+<div class="footer-lead">
 <a class="footer-brand" href="index.html">Tian Lab</a>
 <p>West China Hospital, Sichuan University<br>Huaxi MR Research Center · Department of Radiology<br>Chengdu, China</p>
 </div>
-<div>
-<a href="mailto:xiaohe.t@wchscu.cn">xiaohe.t@wchscu.cn</a>
+<div class="footer-reach">
+<a class="footer-mail" href="mailto:xiaohe.t@wchscu.cn">xiaohe.t@wchscu.cn</a>
 <div class="footer-links">
 <a class="" href="join.html">Join<span aria-hidden="true"> ↗</span>
 </a>
@@ -800,6 +930,8 @@
 <a href="./members/">Member sign-in</a>
 <a href="./journal-desk/">Journal submission links ↗</a>
 </div>
+</div>
+<p class="colophon">Set in Bodoni Moda, Michroma and IBM Plex Mono.</p>
 </div>
 </footer>
 </body>

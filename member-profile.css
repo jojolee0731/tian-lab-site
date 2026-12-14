@@ -1,49 +1,61 @@
-/* Standalone member pages: shared site navigation with a compact research profile. */
-.profile-back { display:inline-block; margin-bottom:1.8rem; font-size:.95rem; }
-.profile-hero { display:grid; grid-template-columns:minmax(150px,240px) minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); align-items:start; }
-.profile-portrait { width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:3px; background:var(--soft); }
-.profile-hero h1 { margin:.35rem 0 .8rem; overflow-wrap:anywhere; }
-.profile-hero .profile-native-name { font-size:1.15rem; color:var(--muted); margin-top:-.3rem; }
-.profile-hero .member-role { font-size:1.15rem; margin:.7rem 0; }
-.profile-identity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 2rem; margin:1.5rem 0; }
-.profile-identity dt { color:var(--muted); font-size:.85rem; margin-bottom:.25rem; }
-.profile-identity dd { margin:0; overflow-wrap:anywhere; }
-.profile-contact { display:flex; flex-wrap:wrap; gap:.7rem 1.3rem; margin-top:1rem; }
-.profile-contact a { overflow-wrap:anywhere; }
-.profile-nav { margin:1.8rem 0 0; display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; border-top:1px solid var(--line); padding-top:1rem; }
-.profile-language-note { color:var(--muted); border-left:3px solid var(--accent); padding:.6rem 1rem; max-width:80ch; font-size:.9rem; margin-top:1.5rem; }
-.profile-section { max-width:1000px; }
-.profile-section h2 { margin-bottom:1.2rem; }
-.profile-text { white-space:pre-wrap; overflow-wrap:anywhere; max-width:78ch; }
-.profile-project { padding:1.8rem 0; border-top:1px solid var(--line); }
-.profile-project h3 { margin-bottom:1rem; font-size:1.4rem; }
-.profile-project-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:2rem; }
-.profile-project-grid.has-image { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
-.profile-project dl { margin:0; }
-.profile-project dt { font-size:.85rem; color:var(--muted); margin:1rem 0 .35rem; }
-.profile-project dt:first-child { margin-top:0; }
-.profile-project dd { margin:0; }
-.profile-project figure { align-self:start; }
-.profile-project figure img { width:100%; height:auto; max-height:500px; object-fit:contain; background:#fff; }
-.profile-project figcaption { padding-top:.6rem; color:var(--muted); font-size:.85rem; overflow-wrap:anywhere; }
-.profile-image-source { display:block; margin-top:.35rem; }
-.profile-papers { list-style:none; padding:0; margin:0; }
-.profile-paper { padding:1.4rem 0; border-top:1px solid var(--line); }
-.profile-paper h3 { font-size:1.15rem; overflow-wrap:anywhere; }
-.profile-paper p { margin-top:.55rem; overflow-wrap:anywhere; }
-.profile-paper .authors { font-size:.95rem; color:var(--muted); }
-.profile-paper-context { display:inline-block; border:1px solid var(--line); padding:.1rem .5rem; font-size:.8rem; margin-bottom:.6rem; }
-.profile-external-links { display:flex; flex-wrap:wrap; gap:.7rem 1.5rem; list-style:none; padding:0; }
-.profile-member-link { display:inline-block; margin-top:.9rem; }
-@media(max-width:600px) {
- .profile-hero { grid-template-columns:minmax(90px,125px) minmax(0,1fr); gap:1rem; }
- .profile-hero h1 { font-size:clamp(1.55rem,6vw,2.15rem); }
- .profile-hero .member-role { font-size:.95rem; }
- .profile-identity { grid-template-columns:1fr; gap:.8rem; }
- .profile-identity,.profile-contact { grid-column:1/-1; }
- .profile-project-grid.has-image { grid-template-columns:1fr; }
- .profile-back { margin-bottom:1.2rem; }
-}
-@media(max-width:370px) {
- .profile-hero { grid-template-columns:85px minmax(0,1fr); }
+/* Tian Lab · personal pages. A dossier: the person first, then the record on an ivory plate.
+   A sparse profile is complete as the opening band alone. */
+.profile-top{padding-top:calc(var(--header-h) + clamp(40px,6vw,84px));padding-bottom:clamp(56px,8vw,104px);min-height:min(100svh,860px)}
+.profile-back{display:inline-block;margin-bottom:clamp(32px,5vw,64px);font:500 .76rem/1.5 var(--mono);color:var(--muted);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.38em;transition:color .2s}
+.profile-back:hover{color:var(--signal)}
+.profile-hero{position:relative;display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:start}
+.profile-hero::before{content:"";position:absolute;left:calc(-1 * var(--indent) - 4px);top:-4px;width:9px;height:9px;border-radius:50%;background:var(--void);border:1px solid var(--signal)}
+.profile-hero::after{content:"";position:absolute;left:calc(-1 * var(--indent));right:calc(-1 * var(--right));top:0;height:1px;background:linear-gradient(90deg,var(--signal),rgba(255,79,26,.5) 22%,rgba(255,79,26,0) 80%)}
+.profile-portrait-frame,.profile-hero-copy{margin-top:clamp(28px,4vw,48px)}
+.profile-portrait-frame{aspect-ratio:4 / 5}
+.profile-hero-copy h1{font-size:clamp(2.6rem,7vw,5.8rem);overflow-wrap:anywhere}
+.profile-hero-copy h1[lang="en"]{letter-spacing:-.025em}
+.profile-native-name{margin:.9rem 0 0;font:700 1.5rem/1.2 var(--display);letter-spacing:.08em;color:var(--brass)}
+.profile-hero-copy .member-role{margin-top:1.3rem}
+.profile-focus{margin:1.5rem 0 0;max-width:34em;font:italic 400 clamp(1.14rem,1.7vw,1.42rem)/1.42 var(--display);color:var(--ivory)}
+[data-lang="zh"] .profile-focus{font-style:normal;line-height:1.7;font-size:1.1rem}
+.profile-identity{display:grid;margin:2.2rem 0 0;border-top:1px solid var(--rule)}
+.profile-identity div{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.2rem 1.4rem;padding:.9rem 0;border-bottom:1px solid var(--rule)}
+.profile-contact{margin-top:1.6rem}
+.profile-contact a{overflow-wrap:anywhere}
+.profile-language-note{margin:clamp(32px,5vw,56px) 0 0;padding-left:1.1rem;border-left:1px solid var(--signal);max-width:52em;font-size:.86rem;color:var(--muted)}
+.profile-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(28px,4vw,44px)}
+.profile-nav a{display:inline-flex;align-items:center;min-height:42px;padding:.3rem 1rem;border:1px solid var(--rule);font:400 .66rem/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:border-color .2s,background .2s}
+[data-lang="zh"] .profile-nav a{font-size:.8rem}
+.profile-nav a:hover{border-color:var(--signal);background:rgba(255,79,26,.08)}
+.profile-body{padding-block:clamp(56px,8vw,112px)}
+.profile-section{position:relative;display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1rem clamp(20px,4vw,64px);padding:clamp(32px,5vw,56px) 0;border-top:1px solid var(--ink);scroll-margin-top:calc(var(--header-h) + 12px)}
+.profile-section:first-child{border-top:0;padding-top:0}
+.profile-section>h2{font-size:clamp(1.4rem,2.3vw,1.9rem);line-height:1.12}
+.profile-section>:not(h2){grid-column:2;min-width:0}
+.profile-text{max-width:44em;white-space:pre-line;overflow-wrap:anywhere}
+.profile-project + .profile-project{margin-top:clamp(36px,5vw,60px);padding-top:clamp(36px,5vw,60px);border-top:1px solid var(--rule)}
+.profile-project h3{font-size:clamp(1.4rem,2.3vw,1.9rem);margin-bottom:1.5rem;overflow-wrap:anywhere}
+.profile-project-grid{display:grid;gap:clamp(24px,4vw,48px)}
+.profile-project-grid.has-image{grid-template-columns:minmax(0,1fr)}
+.profile-project dl{margin:0}
+.profile-project dt{margin-top:1.3rem}
+.profile-project dt:first-child{margin-top:0}
+.profile-project dd{margin:.4rem 0 0;max-width:44em;white-space:pre-line;overflow-wrap:anywhere}
+.profile-project figure.exhibit{max-width:760px}
+.profile-image-source{display:block;width:100%;overflow-wrap:anywhere}
+.profile-papers{margin:0;padding:0;list-style:none}
+.profile-paper{padding:1.5rem 0;border-top:1px solid var(--rule)}
+.profile-paper:first-child{padding-top:0;border-top:0}
+.profile-paper-context{display:inline-block;margin-bottom:.8rem;font:400 .66rem/1.4 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--brass-ink)}
+[data-lang="zh"] .profile-paper-context{font-size:.76rem}
+.profile-paper h3{font-size:clamp(1.14rem,1.6vw,1.34rem);line-height:1.24;overflow-wrap:anywhere}
+.profile-paper p{margin:.5rem 0 0;font-size:.9rem;max-width:none}
+.profile-paper-journal{font:400 .76rem/1.5 var(--mono)!important;color:var(--ink-soft)}
+.profile-paper h4{margin:1.1rem 0 .3rem;color:var(--brass-ink)}
+.profile-paper .profile-text{font-size:.94rem;max-width:44em}
+.profile-external-links{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
+.profile-external-links a{overflow-wrap:anywhere}
+@media (max-width:820px){
+  .profile-hero{grid-template-columns:1fr}
+  .profile-portrait-frame{max-width:230px}
+  .profile-top{min-height:0}
+  .profile-identity div{grid-template-columns:1fr}
+  .profile-section{grid-template-columns:1fr}
+  .profile-section>:not(h2){grid-column:1}
 }
