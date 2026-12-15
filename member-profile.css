@@ -1,60 +1,60 @@
-/* Tian Lab · personal pages. A dossier: the person first, then the record on an ivory plate.
-   A sparse profile is complete as the opening band alone. */
-.profile-top{padding-top:calc(var(--header-h) + clamp(40px,6vw,84px));padding-bottom:clamp(56px,8vw,104px);min-height:min(100svh,860px)}
-.profile-back{display:inline-block;margin-bottom:clamp(32px,5vw,64px);font:500 .76rem/1.5 var(--mono);color:var(--muted);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.38em;transition:color .2s}
-.profile-back:hover{color:var(--signal)}
-.profile-hero{position:relative;display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:start}
-.profile-hero::before{content:"";position:absolute;left:calc(-1 * var(--indent) - 4px);top:-4px;width:9px;height:9px;border-radius:50%;background:var(--void);border:1px solid var(--signal)}
-.profile-hero::after{content:"";position:absolute;left:calc(-1 * var(--indent));right:calc(-1 * var(--right));top:0;height:1px;background:linear-gradient(90deg,var(--signal),rgba(255,79,26,.5) 22%,rgba(255,79,26,0) 80%)}
-.profile-portrait-frame,.profile-hero-copy{margin-top:clamp(28px,4vw,48px)}
+/* Tian Lab · personal pages. A contributor's page: the portrait and the name first, then the record.
+   A sparse profile is complete as the opening spread alone. */
+.profile-top{padding-top:calc(var(--header-h) + clamp(30px,4.6vw,64px));padding-bottom:clamp(56px,8vw,104px)}
+.profile-back{display:inline-block;margin-bottom:clamp(22px,3vw,36px);font:500 .74rem/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.4em;transition:color .2s}
+[data-lang="zh"] .profile-back{font-size:.84rem;font-weight:400}
+.profile-back:hover{color:var(--accent)}
+.profile-hero{position:relative;display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:start;padding-top:clamp(26px,3.6vw,44px);border-top:3px solid var(--fg)}
+.profile-hero::before{content:"";position:absolute;left:0;right:0;top:3px;border-top:1px solid var(--fg)}
 .profile-portrait-frame{aspect-ratio:4 / 5}
-.profile-hero-copy h1{font-size:clamp(2.6rem,7vw,5.8rem);overflow-wrap:anywhere}
-.profile-hero-copy h1[lang="en"]{letter-spacing:-.025em}
-.profile-native-name{margin:.9rem 0 0;font:700 1.5rem/1.2 var(--display);letter-spacing:.08em;color:var(--brass)}
+.profile-hero-copy h1{font-size:clamp(2.8rem,7.4vw,6.4rem);line-height:.92;overflow-wrap:anywhere}
+.profile-hero-copy h1[lang="en"]{letter-spacing:-.03em}
+.profile-hero-copy h1[lang="zh-CN"]{font-weight:900;letter-spacing:.04em;line-height:1.1}
+.profile-native-name{margin:1rem 0 0;font:700 1.5rem/1.2 var(--display);letter-spacing:.1em;color:var(--fg)}
 .profile-hero-copy .member-role{margin-top:1.3rem}
-.profile-focus{margin:1.5rem 0 0;max-width:34em;font:italic 400 clamp(1.14rem,1.7vw,1.42rem)/1.42 var(--display);color:var(--ivory)}
-[data-lang="zh"] .profile-focus{font-style:normal;line-height:1.7;font-size:1.1rem}
+.profile-focus{margin:1.5rem 0 0;max-width:34em;font:italic 400 clamp(1.2rem,1.9vw,1.6rem)/1.34 var(--display);font-variation-settings:"opsz" 22;color:var(--fg)}
+[data-lang="zh"] .profile-focus{font-style:normal;line-height:1.7;font-size:1.14rem}
 .profile-identity{display:grid;margin:2.2rem 0 0;border-top:1px solid var(--rule)}
 .profile-identity div{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.2rem 1.4rem;padding:.9rem 0;border-bottom:1px solid var(--rule)}
 .profile-contact{margin-top:1.6rem}
 .profile-contact a{overflow-wrap:anywhere}
-.profile-language-note{margin:clamp(32px,5vw,56px) 0 0;padding-left:1.1rem;border-left:1px solid var(--signal);max-width:52em;font-size:.86rem;color:var(--muted)}
-.profile-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(28px,4vw,44px)}
-.profile-nav a{display:inline-flex;align-items:center;min-height:42px;padding:.3rem 1rem;border:1px solid var(--rule);font:400 .66rem/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;transition:border-color .2s,background .2s}
-[data-lang="zh"] .profile-nav a{font-size:.8rem}
-.profile-nav a:hover{border-color:var(--signal);background:rgba(255,79,26,.08)}
+.profile-nav{display:flex;flex-wrap:wrap;gap:0 clamp(18px,3vw,36px);margin-top:clamp(30px,4vw,48px);border-top:1px solid var(--fg)}
+.profile-nav a{display:inline-flex;align-items:center;min-height:44px;padding:.9rem 0 .3rem;font:italic 400 1.14rem/1.2 var(--display);text-decoration:none;transition:color .2s}
+[data-lang="zh"] .profile-nav a{font-style:normal;font-size:1.02rem}
+.profile-nav a:hover{color:var(--accent)}
 .profile-body{padding-block:clamp(56px,8vw,112px)}
-.profile-section{position:relative;display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1rem clamp(20px,4vw,64px);padding:clamp(32px,5vw,56px) 0;border-top:1px solid var(--ink);scroll-margin-top:calc(var(--header-h) + 12px)}
+.profile-section{position:relative;display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1rem clamp(20px,4vw,64px);padding:clamp(32px,5vw,56px) 0;border-top:1px solid var(--fg);scroll-margin-top:calc(var(--header-h) + 12px)}
 .profile-section:first-child{border-top:0;padding-top:0}
-.profile-section>h2{font-size:clamp(1.4rem,2.3vw,1.9rem);line-height:1.12}
+.profile-section>h2{font-size:clamp(1.6rem,2.6vw,2.2rem);line-height:1.04;font-style:italic}
+[data-lang="zh"] .profile-section>h2{font-style:normal;line-height:1.2}
 .profile-section>:not(h2){grid-column:2;min-width:0}
 .profile-text{max-width:44em;white-space:pre-line;overflow-wrap:anywhere}
 .profile-project + .profile-project{margin-top:clamp(36px,5vw,60px);padding-top:clamp(36px,5vw,60px);border-top:1px solid var(--rule)}
-.profile-project h3{font-size:clamp(1.4rem,2.3vw,1.9rem);margin-bottom:1.5rem;overflow-wrap:anywhere}
+.profile-project h3{font-size:clamp(1.5rem,2.5vw,2.1rem);line-height:1.1;margin-bottom:1.5rem;overflow-wrap:anywhere}
 .profile-project-grid{display:grid;gap:clamp(24px,4vw,48px)}
 .profile-project-grid.has-image{grid-template-columns:minmax(0,1fr)}
 .profile-project dl{margin:0}
-.profile-project dt{margin-top:1.3rem}
+.profile-project dt{margin-top:1.3rem;color:var(--accent)}
 .profile-project dt:first-child{margin-top:0}
 .profile-project dd{margin:.4rem 0 0;max-width:44em;white-space:pre-line;overflow-wrap:anywhere}
 .profile-project figure.exhibit{max-width:760px}
+.profile-project .exhibit-image{background:var(--sheet)}
 .profile-image-source{display:block;width:100%;overflow-wrap:anywhere}
 .profile-papers{margin:0;padding:0;list-style:none}
 .profile-paper{padding:1.5rem 0;border-top:1px solid var(--rule)}
 .profile-paper:first-child{padding-top:0;border-top:0}
-.profile-paper-context{display:inline-block;margin-bottom:.8rem;font:400 .66rem/1.4 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--brass-ink)}
-[data-lang="zh"] .profile-paper-context{font-size:.76rem}
-.profile-paper h3{font-size:clamp(1.14rem,1.6vw,1.34rem);line-height:1.24;overflow-wrap:anywhere}
-.profile-paper p{margin:.5rem 0 0;font-size:.9rem;max-width:none}
-.profile-paper-journal{font:400 .76rem/1.5 var(--mono)!important;color:var(--ink-soft)}
-.profile-paper h4{margin:1.1rem 0 .3rem;color:var(--brass-ink)}
-.profile-paper .profile-text{font-size:.94rem;max-width:44em}
+.profile-paper-context{display:inline-block;margin-bottom:.8rem;font:500 .68rem/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+[data-lang="zh"] .profile-paper-context{font-size:.78rem;font-weight:400}
+.profile-paper h3{font-size:clamp(1.2rem,1.7vw,1.42rem);line-height:1.18;overflow-wrap:anywhere}
+.profile-paper p{margin:.5rem 0 0;font-size:.94rem;max-width:none}
+.profile-paper-journal{font:italic 500 1rem/1.4 var(--display)!important;color:var(--fg)}
+.profile-paper h4{margin:1.1rem 0 .3rem}
+.profile-paper .profile-text{font-size:.98rem;max-width:44em}
 .profile-external-links{margin:0;padding:0;list-style:none;display:grid;gap:.7rem}
 .profile-external-links a{overflow-wrap:anywhere}
 @media (max-width:820px){
   .profile-hero{grid-template-columns:1fr}
-  .profile-portrait-frame{max-width:230px}
-  .profile-top{min-height:0}
+  .profile-portrait-frame{max-width:240px}
   .profile-identity div{grid-template-columns:1fr}
   .profile-section{grid-template-columns:1fr}
   .profile-section>:not(h2){grid-column:1}

@@ -15,26 +15,6 @@
   "copy": "assets/images/design/opt/medcomm-2025-cover.webp",
   "sha256": "f8ec5f2695a7434aa445b5b5d6ad88b57cef234e1457f7d7b5986e0b335eb4e8"
  },
- "assets/images/news/2026-choroid-editorial-v2.png": {
-  "copy": "assets/images/design/opt/news__2026-choroid-editorial-v2.webp",
-  "sha256": "66ee28fe300684290f97b21417574ac9947390ad2e400c08f8206cef995475d7"
- },
- "assets/images/news/2026-hepatocyte-editorial-v2.png": {
-  "copy": "assets/images/design/opt/news__2026-hepatocyte-editorial-v2.webp",
-  "sha256": "1dd9c141222645acfa997f61c639d2f04e8030ba01107948877856d3ab470a83"
- },
- "assets/images/news/2026-microglia-editorial-v2.png": {
-  "copy": "assets/images/design/opt/news__2026-microglia-editorial-v2.webp",
-  "sha256": "f24c34bf39a6f98d9835850e1e74d03386a14b823dd28de036dabe83142e6b4d"
- },
- "assets/images/news/ajsm-2026-prp-pathway.png": {
-  "copy": "assets/images/design/opt/news__ajsm-2026-prp-pathway.webp",
-  "sha256": "a1ff74446154dee67342aac2602631a715ccb6d1502fb6bb6f2574050361b6dd"
- },
- "assets/images/news/thno-2026-ruthenium.png": {
-  "copy": "assets/images/design/opt/news__thno-2026-ruthenium.webp",
-  "sha256": "fdee9a73f783bf68b43bb391b34263a54b6866813e515c01f788329e173360d5"
- },
  "assets/images/people/02-member.jpg": {
   "copy": "assets/images/design/opt/people__02-member.webp",
   "sha256": "7e8d1ffa9593e9919467eb87d748bc9922aa09dd7df188b9f895217baadfeb5d"
@@ -54,5 +34,21 @@
  "assets/images/people/xiaohe-tian-pi-20260920.png": {
   "copy": "assets/images/design/opt/people__xiaohe-tian-pi-20260920.webp",
   "sha256": "a71c92b1755833ac51f13c1695490bd9229fd98866814b179966e9683ce9304f"
+ },
+ "assets/images/design/news/thno-2026-fig7e.png": {
+  "copy": "assets/images/design/opt/news-thno-2026-fig7e.webp",
+  "sha256": "9734d630b4ad64671b01e7677602fd6ae2f8e54814ab913022354080ed51dfcb"
+ },
+ "assets/images/design/news/alz-2026-fig6e.png": {
+  "copy": "assets/images/design/opt/news-alz-2026-fig6e.webp",
+  "sha256": "7c0a46a2622eb605de1f726b99ebf8294ce6aee3d8a60762f059926978210393"
+ },
+ "assets/images/design/news/acssensors-2026-fig4e.png": {
+  "copy": "assets/images/design/opt/news-acssensors-2026-fig4e.webp",
+  "sha256": "0087cda102d5ce7d7a4045a7839bd001664844a9a07c0be40f4e767e4957331d"
+ },
+ "assets/images/design/news/snb-2026-fig4a.png": {
+  "copy": "assets/images/design/opt/news-snb-2026-fig4a.webp",
+  "sha256": "2211d856da9a9fd168b194f1886ce66b14c0d3e022c9985d9172dcf86d6a7c9e"
  }
 }

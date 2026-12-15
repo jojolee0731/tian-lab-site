@@ -6,7 +6,9 @@
   const nav = document.querySelector('#site-nav');
   const mobile = window.matchMedia('(max-width: 949px)');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const behind = [...document.querySelectorAll('main, .site-footer')];
+  const behind = [...document.querySelectorAll('.skip-link, main, .site-footer')];
+  // a fragment that cannot be decoded names nothing
+  const named = hash => { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch (error) { return null; } };
   const setMenu = open => {
     nav.classList.toggle('is-open', open);
     root.classList.toggle('menu-open', open);
@@ -35,17 +37,14 @@
       if (event.target.closest('a')) closeMenu();
     });
   }
-  const hashTarget = hash => {
-    try { return document.getElementById(decodeURIComponent(hash.slice(1))); }
-    catch { return null; }
-  };
   const filters = document.querySelector('.filters');
-  if (filters) {
-    const year = document.querySelector('#filter-year');
-    const topic = document.querySelector('#filter-topic');
+  const year = document.querySelector('#filter-year');
+  const topic = document.querySelector('#filter-topic');
+  const count = document.querySelector('#filter-count');
+  const empty = document.querySelector('#no-results');
+  const reset = document.querySelector('#reset-filters');
+  if (filters && year && topic && count && empty && reset) {
     const papers = [...document.querySelectorAll('#publication-list .paper-row')];
-    const count = document.querySelector('#filter-count');
-    const empty = document.querySelector('#no-results');
     const applyFilters = () => {
       let visible = 0;
       for (const paper of papers) {
@@ -59,7 +58,7 @@
     };
     year.addEventListener('change', applyFilters);
     topic.addEventListener('change', applyFilters);
-    document.querySelector('#reset-filters').addEventListener('click', () => {
+    reset.addEventListener('click', () => {
       year.value = 'all';
       topic.value = 'all';
       applyFilters();
@@ -67,7 +66,7 @@
     // Direct paper links must remain visible after navigating within this page, including a second
     // activation of the same link, which changes nothing in the address and fires no hashchange.
     const uncover = hash => {
-      const target = hashTarget(hash);
+      const target = named(hash);
       if (!target?.classList.contains('paper-row') || !target.hidden) return null;
       year.value = 'all'; topic.value = 'all'; applyFilters();
       return target;
@@ -83,7 +82,7 @@
     applyFilters();
   }
   document.querySelectorAll('.language-nav a').forEach(link => {
-    link.addEventListener('click', () => { if (location.hash) link.hash = location.hash; });
+    link.addEventListener('click', () => { link.hash = location.hash; });
   });
   // Preserve old single-page bookmarks while giving every section its own URL.
   const legacy = {research:'research.html', publications:'publications.html',
@@ -96,24 +95,41 @@
   }
 
   /* ---- design layer: nothing below is needed to read or reach any content ---- */
-  // The header clears once the page leaves the top; the light on the thread follows the scroll position.
-  const cssTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
+  // The running head notes when the page has left the top.
   let ticking = false;
-  const onScroll = () => {
-    ticking = false;
-    document.body.classList.toggle('scrolled', window.scrollY > 24);
-    if (!cssTimeline && !calm.matches) {
-      const span = Math.max(1, root.scrollHeight - window.innerHeight);
-      root.style.setProperty('--travel', `${74 + (window.scrollY / span) * (window.innerHeight - 144)}px`);
-    }
-  };
+  const onScroll = () => { ticking = false; document.body.classList.toggle('scrolled', window.scrollY > 24); };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
+  // The cover leans toward the pointer and the light slides across it, like a magazine tilted in the hand.
+  // Only with a mouse on a wide screen and never when motion is reduced; without it the cover rests at its set angle.
+  const sheet = document.querySelector('.cover-sheet');
+  if (sheet) {
+    const stage = sheet.closest('.opening') || sheet;
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)');
+    let frame = 0;
+    const rest = () => { cancelAnimationFrame(frame); for (const name of ['--ry', '--rx', '--sheen']) sheet.style.removeProperty(name); };
+    stage.addEventListener('pointermove', event => {
+      if (calm.matches || !fine.matches) return;
+      const box = sheet.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, (event.clientX - (box.left + box.width / 2)) / (window.innerWidth / 2)));
+      const y = Math.max(-1, Math.min(1, (event.clientY - (box.top + box.height / 2)) / (window.innerHeight / 2)));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        sheet.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`);
+        sheet.style.setProperty('--rx', `${(-y * 4).toFixed(2)}deg`);
+        sheet.style.setProperty('--sheen', `${(50 - x * 85).toFixed(1)}%`);
+      });
+    });
+    stage.addEventListener('pointerleave', rest);
+    calm.addEventListener('change', rest);
+    fine.addEventListener('change', rest);
+  }
+
   // Sections cross into view once. Content above the fold and anchor targets are never held back.
   if ('IntersectionObserver' in window && !calm.matches) {
-    const selector = '.heading, .theme-card, .story, .recent .paper-row, .news-short article, .member, .cover, .observed, .team-contact, .chamber-title, .chamber-copy, .callout, .join-ways, .news-archive article, .profile-section';
-    const target = hashTarget(location.hash);
+    const selector = '.heading, .theme-card, .story, .recent .paper-row, .news-short article, .member, .cover, .observed, .pi-card, .admin-card, .chamber-number, .chamber-title, .chamber-copy, .callout, .join-ways, .news-archive article, .profile-section';
+    const target = location.hash ? named(location.hash) : null;
     const watcher = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); watcher.unobserve(entry.target); }
     }, { rootMargin: '0px 0px -7% 0px' });
@@ -157,6 +173,7 @@
   // its scale bar. They start only while on screen, never when motion is reduced, and never again after the
   // visitor has paused them. Without this script the native controls remain.
   const films = [...document.querySelectorAll('.observed video')];
+  const thrifty = Boolean(navigator.connection && navigator.connection.saveData);   // a visitor saving data starts recordings by hand
   const onScreen = new WeakSet();
   for (const film of films) {
     const figure = film.closest('figure');
@@ -172,6 +189,7 @@
       if (film.paused) { delete film.dataset.held; film.play().catch(() => {}); }
       else { film.dataset.held = '1'; film.pause(); }
     });
+    const canEnlarge = film.requestFullscreen || film.webkitRequestFullscreen || film.webkitEnterFullscreen;
     larger.textContent = figure.dataset.full;
     larger.setAttribute('aria-label', `${figure.dataset.full}: ${name}`);
     larger.addEventListener('click', () => {
@@ -181,7 +199,8 @@
     });
     film.addEventListener('play', sync); film.addEventListener('pause', sync);
     const controls = document.createElement('div'); controls.className = 'film-controls';
-    controls.append(button, larger);
+    controls.append(button);
+    if (canEnlarge) controls.append(larger);   // offered only where the browser can show a recording full screen
     film.removeAttribute('controls'); figure.querySelector('figcaption').append(controls); sync();
   }
   // at full size the browser's own controls return, so the visitor can scrub and read the scale bar
@@ -196,7 +215,7 @@
       for (const entry of entries) {
         if (entry.isIntersecting) {
           onScreen.add(entry.target);
-          if (!entry.target.dataset.held && !calm.matches) entry.target.play().catch(() => {});
+          if (!entry.target.dataset.held && !calm.matches && !thrifty) entry.target.play().catch(() => {});
         } else { onScreen.delete(entry.target); entry.target.pause(); }
       }
     }, { threshold: .45 });
@@ -208,7 +227,7 @@
     if (calm.matches) {
       films.forEach(film => film.pause());
       document.querySelectorAll('.rv').forEach(element => element.classList.add('in'));
-    } else films.forEach(film => { if (onScreen.has(film) && !film.dataset.held) film.play().catch(() => {}); });
+    } else films.forEach(film => { if (onScreen.has(film) && !film.dataset.held && !thrifty) film.play().catch(() => {}); });
   });
 
   // Preserve the existing production analytics property without tracking local QA.
