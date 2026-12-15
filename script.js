@@ -112,7 +112,7 @@
 
   // Sections cross into view once. Content above the fold and anchor targets are never held back.
   if ('IntersectionObserver' in window && !calm.matches) {
-    const selector = '.heading, .theme-card, .story, .recent .paper-row, .news-short article, .member, .cover, .observed, .pi-card, .chamber-title, .chamber-copy, .callout, .join-ways, .news-archive article, .profile-section';
+    const selector = '.heading, .theme-card, .story, .recent .paper-row, .news-short article, .member, .cover, .observed, .team-contact, .chamber-title, .chamber-copy, .callout, .join-ways, .news-archive article, .profile-section';
     const target = hashTarget(location.hash);
     const watcher = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); watcher.unobserve(entry.target); }

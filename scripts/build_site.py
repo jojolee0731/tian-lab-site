@@ -237,10 +237,40 @@ class Site:
   key=[(v['id'],v['title']) for v in THEMES]+[('applications',UI['applications'])]
   h+='</ol><ul class="spectrum-key">'+''.join(f'<li class="t-{k}">{self.tx(label)}</li>' for k,label in key)+'</ul><p class="spectrum-note">'+self.u('pubindexhint')+'</p><p class="spectrum-readout" aria-hidden="true" hidden></p></nav>'
   return h
+ def team_contacts(self,home=False):
+  """Use the public contact directory to distinguish the lab office from other researchers."""
+  pi=self.people['pi']
+  admin=self.contact.get('admin')
+  level=3 if home else 2
+  def contact(kind,portrait,name,role,description,actions):
+   anchor='' if home else kind
+   alt=pi.get('imageAlt',name) if kind=='pi' and not home else name
+   ident=f' id="{anchor}"' if anchor else ''
+   detail=f'<p class="contact-detail">{description}</p>' if description else ''
+   copy_id=f' id="person-{e(admin["memberId"])}"' if kind=='admin' and not home else ''
+   return (f'<article class="team-contact {kind}-card"{ident}>'
+           f'<div class="portrait {kind}-portrait">{self.img(portrait,alt,eager=not home)}</div>'
+           f'<div class="contact-copy"{copy_id}><p class="contact-role">{role}</p>'
+           f'<h{level}>{self.tx(name)}</h{level}>{detail}<div class="contact-links">{actions}</div></div></article>')
+  pi_name=tri('Xiaohe Tian','田肖和','Xiaohe Tian') if home else tri('Xiaohe Tian, PhD','田肖和 博士','Xiaohe Tian, PhD')
+  pi_links=(self.link('people',self.u('profile'),'text-link','#pi') if home else '')+self.email(cls='quiet-link' if home else 'text-link')
+  # The PI title is already set above the name. Keep the other titles from the directory.
+  titles=re.split(r'\s*·\s*|\s+/\s+',t(pi['role'],self.lang))
+  credentials=' · '.join(title for title in titles if title.casefold()!=t(UI['pi'],self.lang).casefold())
+  cards=contact('pi',pi['image'],pi_name,self.u('pi'),e(credentials),pi_links)
+  if admin:
+   label=self.tx(tri('Lab assistant','课题组助理','Asistente del laboratorio')) if home else self.tx(admin['role'])
+   mail=e(admin['email'])
+   action=self.tx(tri('Email the lab office','联系助理','Escribir al laboratorio')) if home else mail
+   arrow='<span aria-hidden="true"> ↗</span>' if home else ''
+   mail_link=f'<a class="text-link" href="mailto:{mail}">{action}{arrow}</a>'
+   profile=self.link('person-'+admin['memberId'],self.u('profile'),'quiet-link')
+   desc=self.tx(tri('Onboarding, scheduling and lab coordination','入组安排、排期与日常协调','Incorporación, agenda y coordinación')) if home else self.tx(admin['responsibilities'])
+   cards+=contact('admin',admin['image'],admin['name'],label,desc,mail_link+profile)
+  return '<div class="team-contacts">'+cards+'</div>'
  def member(self,p,mini=False):
   name=p['name'] if self.lang=='zh' else p.get('nameEn',p['name'])
   portrait='<div class="portrait">'+self.img(p['image'],name)+'</div>'
-  if p['id']=='pi':portrait='<div class="pi-portrait portrait">'+self.img(p['image'],name)+'</div>'
   s=portrait+f'<div class="member-copy"><h3>{e(name)}</h3><p class="member-role">{self.tx(p["role"])}</p>'
   if t(p.get('labNote'),self.lang):s+='<p class="member-role member-lab">'+self.tx(p['labNote'])+'</p>'
   if not mini:
@@ -252,7 +282,7 @@ class Site:
    if p.get('employment'):s+='<p>'+self.u('employment')+': '+self.tx(p['employment'])+'</p>'
    if p.get('email'):s+=f'<a href="mailto:{e(p["email"])}">{e(p["email"])}</a>'
    s+='</div></details>'
-  s+=self.link('people',self.u('profile'),'quiet-link profile-member-link','#pi') if p['id']=='pi' else self.link('person-'+p['id'],self.u('profile'),'quiet-link profile-member-link')
+  s+=self.link('person-'+p['id'],self.u('profile'),'quiet-link profile-member-link')
   return f'<article class="member {"member-mini" if mini else ""}"'+('' if mini else f' id="person-{p["id"]}"')+'>'+s+'</div></article>'
  def profile_value(self,content,key):
   primary=content.get(key,'');english=content.get(key+'_en','')
@@ -379,10 +409,11 @@ class Site:
    n_html+='</article>'
   h+=self.band(n_html+'</div>','night','dispatches','news')
   ids=['member-15','member-01','member-07']
-  chosen=[p for i in ids for p in self.people['items'] if p['id']==i]
-  chosen+=[p for p in self.people['items'] if p not in chosen][:max(0,len(ids)-len(chosen))]
-  pi=self.people['pi']; mini_pi={'id':'pi','name':'田肖和','nameEn':'Xiaohe Tian','role':UI['pi'],'image':pi['image']}
-  h+=self.band('<div class="section-top">'+self.heading(self.tx(tri('A team across disciplines.','一支跨学科的研究团队。','Un equipo entre disciplinas.')),self.tx(tri('Meet the people working across molecular design, imaging, and brain disease research.','认识参与分子设计、成像与脑疾病研究的团队成员。','Conoce a las personas que trabajan en diseño molecular, imagen y enfermedades cerebrales.')),self.u('people'),2)+self.link('people',self.u('allpeople'))+'</div><div class="people-preview">'+self.member(mini_pi,True).replace('#person-pi','#pi')+''.join(self.member(p,True) for p in chosen)+'</div>','plate','team','people',True)
+  admin_id=(self.contact.get('admin') or {}).get('memberId')
+  candidates=[p for p in self.people['items'] if p['group']!='admin' and p['id']!=admin_id]
+  chosen=[p for i in ids for p in candidates if p['id']==i]
+  chosen+=[p for p in candidates if p not in chosen][:len(ids)-len(chosen)]
+  h+=self.band('<div class="section-top">'+self.heading(self.tx(tri('A team across disciplines.','一支跨学科的研究团队。','Un equipo entre disciplinas.')),self.tx(tri('Meet the people working across molecular design, imaging, and brain disease research.','认识参与分子设计、成像与脑疾病研究的团队成员。','Conoce a las personas que trabajan en diseño molecular, imagen y enfermedades cerebrales.')),self.u('people'),2)+self.link('people',self.u('allpeople'))+'</div>'+self.team_contacts(home=True)+'<div class="people-preview">'+''.join(self.member(p,True) for p in chosen)+'</div>','plate','team','people',True)
   return h+self.actions()
  def research(self):
   h=self.band(self.heading(self.u('research'),self.tx(INTRO),self.tx(tri('From interfaces to disease biology','从分子界面到疾病生物学','De interfaces a biología de la enfermedad')))+self.theme_cards(2),'night','intro intro-research')
@@ -415,14 +446,12 @@ class Site:
  def people_page(self):
   pi=self.people['pi']
   h='<section class="band night intro intro-people"><div class="wrap">'+self.heading(self.u('people'),self.tx(tri('Researchers from different disciplines working together on brain barriers, molecular tools, and disease imaging.','不同学科背景的研究者，共同推进脑屏障、分子工具与疾病成像研究。','Investigadores de distintas disciplinas que trabajan juntos en barreras cerebrales, herramientas moleculares e imagen de la enfermedad.')))
-  h+='<article class="pi-card" id="pi"><div class="pi-portrait portrait">'+self.img(pi['image'],pi.get('imageAlt',pi['name']))+'</div><div class="pi-copy"><p class="eyebrow"><span>'+self.u('pi')+'</span></p><h2>'+self.tx(tri('Xiaohe Tian, PhD','田肖和 博士','Xiaohe Tian, PhD'))+'</h2><p class="member-role">'+self.tx(pi['role'])+'</p><p>'+self.tx(pi['bio'])+'</p><div class="link-list">'+''.join(f'<a href="{e(l["url"])}">{self.tx(l["label"])} ↗</a>' for l in pi['links'])+'</div><dl class="pi-facts">'+''.join('<div><dt>'+self.tx(f['label'])+'</dt><dd>'+self.tx(f['value'])+'</dd></div>' for f in pi.get('facts',[])[:2])+'</dl><details class="pi-credentials"><summary>'+self.tx(tri('Appointments & recognition','任职与人才计划','Cargos y reconocimientos'))+'</summary><p>'+self.tx(pi['facts'][2]['value'])+'</p></details>'+self.email()+'</div></article>'
-  h+='<nav class="section-nav" aria-label="'+self.tx(tri('Team groups','成员分类','Grupos del equipo'))+'">'+''.join(f'<a href="#{g}">{self.u(g)} <span>{sum(p["group"]==g for p in self.people["items"])}</span></a>' for g in ('clinical','postdoc','student','staff','admin'))+'</nav></div></section>'
+  h+=self.team_contacts()
+  h+='<section class="pi-details" aria-labelledby="pi-about"><div><h2 id="pi-about">'+self.tx(tri('About Xiaohe Tian','田肖和个人简介','Sobre Xiaohe Tian'))+'</h2><p>'+self.tx(pi['bio'])+'</p><div class="link-list">'+''.join(f'<a href="{e(l["url"])}">{self.tx(l["label"])} ↗</a>' for l in pi['links'])+'</div></div><div><dl class="pi-facts">'+''.join('<div><dt>'+self.tx(f['label'])+'</dt><dd>'+self.tx(f['value'])+'</dd></div>' for f in pi.get('facts',[])[:2])+'</dl><details class="pi-credentials"><summary>'+self.tx(tri('Appointments & recognition','任职与人才计划','Cargos y reconocimientos'))+'</summary><p>'+self.tx(pi['facts'][2]['value'])+'</p></details></div></section>'
+  h+='<nav class="section-nav" aria-label="'+self.tx(tri('Team groups','成员分类','Grupos del equipo'))+'">'+''.join(f'<a href="#{g}">{self.u(g)} <span>{sum(p["group"]==g for p in self.people["items"])}</span></a>' for g in ('admin','clinical','postdoc','student','staff') if g!='admin' or self.contact.get('admin'))+'</nav></div></section>'
   first=True
   for g in ('clinical','postdoc','student','staff'):
    h+=f'<section class="band plate people-section{" crossing" if first else ""}" id="{g}"><div class="wrap"><h2>{self.u(g)} <span class="count">{sum(p["group"]==g for p in self.people["items"]):02d}</span></h2><div class="people-grid">'+''.join(self.member(p) for p in self.people['items'] if p['group']==g)+'</div></div></section>';first=False
-  admin=self.contact.get('admin')
-  if admin:
-   h+=f'<section class="band plate admin-card" id="admin"><div class="wrap"><div class="portrait">{self.img(admin["image"],admin["name"])}</div><div id="person-{admin["memberId"]}"><p class="eyebrow"><span>'+self.u('admin')+'</span></p><h2>'+self.tx(admin['name'])+'</h2><p class="member-role">'+self.tx(admin['role'])+'</p><p>'+self.tx(admin['responsibilities'])+f'</p><a href="mailto:{e(admin["email"])}">{e(admin["email"])}</a>'+self.link('person-'+admin['memberId'],self.u('profile'),'quiet-link profile-member-link')+'</div></div></section>'
   h+='<section class="band night crossing culture"><div class="wrap"><div>'+self.heading(self.tx(tri('Beyond the bench','科研之外','Más allá del laboratorio')),self.tx(tri('Music is part of Xiaohe Tian’s life outside research. The lab’s original “Nanoneuroscience in Rhythm” identity lives here, alongside the people behind the science.','音乐也是田肖和老师科研之外的生活组成部分。网站原有的“脑科学，有点节奏”留在这里，为严谨的研究介绍补充一点人的温度。','La música forma parte de la vida de Xiaohe Tian fuera de la investigación. La identidad original «Nanoneurociencia con ritmo» se conserva aquí, junto a las personas detrás de la ciencia.')),'',2)+'</div><figure class="exhibit">'+'<div class="exhibit-image">'+self.img('./assets/images/xiaohe-tian-drummer-hero.jpg',tri('Xiaohe Tian playing drums','田肖和演奏架子鼓','Xiaohe Tian tocando la batería'))+'</div></figure></div></section>'
   return h+self.actions()
  def join(self):
