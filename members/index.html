@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org; img-src 'self' blob: https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>成员工作台 · Tian Lab</title><link rel="icon" href="../assets/favicon.svg?v=threshold-20260920" type="image/svg+xml">
-<link rel="stylesheet" href="workbench.css"><script src="app.js" type="module"></script>
+<link rel="stylesheet" href="workbench.css?v=lib1"><script src="app.js?v=lib1" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a>
@@ -19,7 +19,8 @@
 </section>
 <section id="workspace" hidden>
 <div class="workspace-heading"><div><p class="eyebrow" id="workspace-eyebrow">我的研究主页</p><h1 id="workspace-title">成员工作台</h1><p id="workspace-subtitle" class="muted"></p></div><a id="public-link" class="text-link" hidden>查看公开主页 ↗</a></div>
-<nav id="workspace-nav" class="workspace-nav" aria-label="工作台栏目"><button type="button" data-view="editor" aria-current="page">编辑主页</button><button type="button" data-view="review" hidden>内容审核</button><button type="button" data-view="access" hidden>成员权限</button></nav>
+<nav id="workspace-nav" class="workspace-nav" aria-label="工作台栏目"><button type="button" data-view="editor" aria-current="page">编辑主页</button><button type="button" data-view="resources">组内资源</button><button type="button" data-view="review" hidden>内容审核</button><button type="button" data-view="access" hidden>成员权限</button></nav>
+<div id="resources-view" aria-label="组内资源" hidden></div>
 <div id="editor-view" hidden>
 <form id="profile-form">
 <div class="editor-layout"><nav class="section-index" aria-label="编辑区域"><a href="#profile-basics">01 个人介绍</a><a href="#profile-projects">02 科研项目</a><a href="#profile-papers">03 发表论文</a><a href="#profile-links">04 学术链接</a><p>中文优先，英文可选。姓名、身份及在读状态由管理员维护。</p></nav><div class="editor-sections">

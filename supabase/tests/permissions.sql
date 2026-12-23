@@ -25,6 +25,40 @@ create policy test_broad_storage_select on storage.objects for select to anon,au
 create policy test_broad_storage_insert on storage.objects for insert to anon,authenticated with check(true);
 create policy test_broad_storage_update on storage.objects for update to anon,authenticated using(true) with check(true);
 create policy test_broad_storage_delete on storage.objects for delete to anon,authenticated using(true);
+-- Nested reference figures are never editor uploads or valid profile attachments.
+savepoint reference_figures;
+insert into storage.objects(bucket_id,name) values
+ ('member-drafts','member-01/resources/vol-01.png'),
+ ('member-drafts','member-02/resources/vol-01.png'),
+ ('member-drafts','desk-admin/resources/vol-01.png');
+set role anon;
+select public.test_assert(not exists(select from storage.objects),'library: public cannot read images or metadata');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+select public.test_assert(not exists(select from storage.objects),'library: account without invitation cannot read');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',true);
+select public.test_assert(not exists(select from storage.objects),'library: unconfirmed email cannot read');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000006',true);
+select public.test_assert(not exists(select from storage.objects),'library: disabled administrator cannot read');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.test_assert((select array_agg(name)=array['member-01/resources/vol-01.png'] from storage.objects),'library: verified member reads own copy only');
+select public.test_denied($q$insert into storage.objects(bucket_id,name) values('member-drafts','member-01/resources/vol-02.png')$q$,'42501','library: member cannot add material');
+select public.test_denied($q$select public.save_profile('{"avatar_path":"member-01/resources/vol-01.png"}',0)$q$,'22023','library: editor cannot promote a private figure to a public image');
+update storage.objects set name='member-01/55555555-5555-5555-5555-555555555555.png';
+delete from storage.objects;
+select public.test_assert((select array_agg(name)=array['member-01/resources/vol-01.png'] from storage.objects),'library: member cannot replace or delete');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+select public.test_assert((select count(*)=3 from storage.objects),'library: independent administrator can read');
+reset role;
+update member_portal.accounts set enabled=false where member_id='member-01';
+update member_portal.registry set active=false where member_id='member-02';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.test_assert(not exists(select from storage.objects),'library: disabling access revokes reads during a session');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+select public.test_assert(not exists(select from storage.objects),'library: archived members cannot read');
+reset role;
+rollback to reference_figures;
 set role anon;
 select public.test_denied('select public.portal_self()','42501','anon cannot call self');
 select public.test_denied('select public.export_public_profiles()','42501','anon cannot export');

@@ -143,6 +143,7 @@ def package_public_site(root, destination):
         'assets/design/media/zebrafish-light-sheet.mp4',
         'data/people.json', 'data/contact.json', 'data/publications.json', 'data/member-profiles.json',
         'members/index.html', 'members/app.js', 'members/model.mjs',
+        'members/reference.mjs', 'members/resources.mjs', 'members/reproduce.mjs',
         'members/workbench.css', 'members/config.json', 'members/vendor/supabase.js',
     }
     files |= {str(path.relative_to(root)) for path in (root / 'assets/images').rglob('*') if path.is_file() and path.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico')}
