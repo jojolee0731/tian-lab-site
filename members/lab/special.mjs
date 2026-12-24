@@ -1,8 +1,23 @@
-import {trim,key,fmt,number,mean,positive,integer,unique,records,groupBy,regression,numeric,required,requireThat,makeTable,csv,matchColumn} from './tables.mjs';
-import {box,node,hint,notice,action,report,metric,table,formShell,form,values,importBox,setupSheet} from './ui.mjs';
-import {analyze} from './quant.mjs';
-import {plotResult} from './graph.mjs';
+import {trim,key,fmt,number,mean,positive,integer,unique,records,groupBy,regression,numeric,required,requireThat,makeTable,csv,matchColumn} from './tables.mjs?v=2';
+import {box,node,hint,notice,action,report,metric,table,formShell,form,values,importBox,setupSheet} from './ui.mjs?v=2';
+import {analyze} from './quant.mjs?v=2';
+import {plotResult} from './graph.mjs?v=2';
 
+export function calibration(t,v){
+ if(v.source!=='signal')return {t};
+ const slope=number(v.slope,'标准曲线斜率'),intercept=number(v.intercept,'标准曲线截距');
+ const low=number(v.minC,'最低校准浓度',0),high=positive(v.maxC,'最高校准浓度');
+ requireThat(slope!==0&&low<high,'需要非零斜率和递增的校准浓度区间。');
+ const col=matchColumn(t,'Reading|读数|Signal|信号');
+ requireThat(col>=0,'请提供 Reading 列，填写与校准曲线采用相同处理方式的仪器读数。');
+ requireThat(matchColumn(t,'C_ug_mL|Concentration|浓度')<0,'表内已有浓度字段。请核对后仅保留一种浓度来源。');
+ const rows=t.rows.map((r,i)=>{
+  const c=(number(r[col],'第 '+t.lines[i]+' 行读数')-intercept)/slope;
+  requireThat(Number.isFinite(c)&&c>=low&&c<=high,'第 '+t.lines[i]+' 行超出校准区间，未作外推。');
+  return [...r,String(c)]
+ });
+ return {t:{...t,headers:[...t.headers,'C_ug_mL'],rows},audit:[['源行','原读数','换算浓度 (µg/mL)','斜率','截距','校准下限','校准上限'],...rows.map((r,i)=>[t.lines[i],r[col],+r.at(-1),slope,intercept,low,high])]}
+}
 export function bbb(t,v){
  const vr=positive(v.vr,'受体初始体积'),vd=positive(v.vd,'供体初始体积'),c0=positive(v.c0,'供体初始浓度'),area=positive(v.area,'有效面积');
  const start=number(v.from,'拟合起始时间',0),end=positive(v.to,'拟合结束时间');
@@ -39,21 +54,25 @@ export function bbb(t,v){
 }
 export function bbbPage(p,api){
  const tool=setupSheet(p,api,{title:'受体侧读数 · 每个单位按时间递增',example:'Unit,Time_min,C_ug_mL,Sample_mL,Replace_mL,End_donor_ug\nS1,0,0,0,0,\nS1,10,1,0.1,0.1,\nS1,20,1.9,0.1,0.1,\nS1,30,2.71,0,0,6.6',
-  fields:[['vr','受体初始体积（mL）','number'],['vd','供体初始体积（mL）','number'],['c0','供体初始浓度（µg/mL）','number'],['area','有效面积（cm²）','number'],['from','拟合起点（min）','number','0'],['to','拟合终点（min）','number']],
-  help:'使用已校准浓度。每行的取样和补液发生在该次读数之后，补液不含待测物。假定受体起始无待测物，使用供体初始浓度，按单位分别拟合。末行可填供体剩余质量（µg）。',
+  fields:[['vr','受体初始体积（mL）','number'],['vd','供体初始体积（mL）','number'],['c0','供体初始浓度（µg/mL）','number'],['area','有效面积（cm²）','number'],['from','拟合起点（min）','number','0'],['to','拟合终点（min）','number'],['source','浓度来源',[['concentration','校准后的浓度'],['signal','读数与已验证的线性标准曲线']]],['slope','标准曲线斜率','number'],['intercept','截距（读数单位）','number'],['minC','最低校准浓度（µg/mL）','number'],['maxC','最高校准浓度（µg/mL）','number']],
+  help:'可直接用 C_ug_mL 浓度列，或替换为 Reading 列，按“读数 = 斜率 × 浓度 + 截距”换算。校准须与样本读数同单位、同处理方式。不外推，也不代选标准曲线。每行的取样和补液发生在该次读数之后，补液不含待测物。假定受体起始无待测物，使用供体初始浓度，按单位分别拟合。末行可填供体剩余质量（µg）。',
   label:'核算逐时点的转运量',run(t,v,out,api){
-   const r=bbb(t,v);
+   const calibrated=calibration(t,v),r=bbb(calibrated.t,v);
    out.append(metric(['独立单位',r.results.length-1],['拟合窗口',v.from+'–'+v.to+' min'],['提示',r.flags.length]));
    for(const s of r.flags.slice(0,8))out.append(notice(s));
    if(r.flags.length>8)report(out,api,'全部待核对项',[['提示'],...r.flags.map(f=>[f])],'warnings');
    report(out,api,'表观通透系数与回收率',r.results,'permeability');
    report(out,api,'累计量与体积校正',r.steps,'transport-steps');
+   if(calibrated.audit)report(out,api,'标准曲线换算记录',calibrated.audit,'calibration');
    const src=node('a','','Papp 公式来源');src.href='https://pmc.ncbi.nlm.nih.gov/articles/PMC6161304/';src.target='_blank';src.rel='noopener noreferrer';
    out.append(hint('累计量 = 当前受体浓度 × 取样前体积 + 此前取走的质量之和。含截距线性拟合，Papp = 斜率 / 60 / 面积 / 初始浓度。回收率按供体剩余质量与累计受体质量之和计算。请复核线性区间、膜完整性及质量平衡。'),src);
    report(out,api,'计算参数',[['Vreceiver_mL','Vdonor_mL','C0_ug_mL','A_cm2','From_min','To_min'],[v.vr,v.vd,v.c0,v.area,v.from,v.to]],'transport-settings')
   }});
- const defaults={vr:1,vd:.5,c0:20,area:.5,from:0,to:30};
- tool.shell.bar.append(action('运行完整算例',()=>{tool.file.demo();for(const [k,x] of Object.entries(defaults))tool.c[k].value=x;tool.go.click()}));
+ const defaults={vr:1,vd:.5,c0:20,area:.5,from:0,to:30,source:'concentration'};
+ const calibrationFields=()=>{for(const k of ['slope','intercept','minC','maxC'])tool.c[k].parentElement.hidden=tool.c.source.value!=='signal'};
+ tool.c.source.addEventListener('change',calibrationFields);tool.shell.head.addEventListener('change',calibrationFields);
+ calibrationFields();
+ tool.shell.bar.append(action('运行完整算例',()=>{tool.file.demo();for(const [k,x] of Object.entries(defaults))tool.c[k].value=x;calibrationFields();tool.go.click()}));
  tool.shell.head.append(hint('算例自检结果应为每分钟 0.1 µg，Papp 为 1.66667 × 10⁻⁴ cm/s，回收率 96%。载入自己的数据时请重新填入实验参数。'))
 }
 
@@ -61,10 +80,10 @@ export function spectra(t,v){
  const rows=records(t,{id:'Sample|ID|样本',x:'Wavelength_nm|Wavelength|波长',y:'Intensity|Signal|强度','blank?':'Blank|空白','mode?':'Settings|Condition|测量条件'});
  const lower=trim(v.low)?number(v.low,'波段下限',0):null,upper=trim(v.high)?number(v.high,'波段上限',0):null;
  requireThat((lower===null&&upper===null)||(lower!=null&&upper!=null&&upper>lower),'请同时给出递增的波段上下限，或两项均留空。');
- const flags=[],out=[['样本','峰位 (nm)','峰高（扣空白）','积分下限','积分上限','梯形积分 (a.u.·nm)','采集条件']],curve=[['ID','Group','Wavelength (nm)','Signal','Raw','Blank','Corrected','Normalized','Row','Settings']];
+ const flags=[],out=[['样本','峰位 (nm)','峰高（扣空白）','积分下限','积分上限','梯形积分 (a.u.·nm)','采集条件','主峰相对首条谱移动 (nm)','窗口内最高实测点 (nm)','测量范围 (nm)']],curve=[['ID','Group','Wavelength (nm)','Signal','Raw','Blank','Corrected','Normalized','Row','Settings']];
  if(unique(rows.map(r=>r.mode)).length>1)flags.push('样本的采集条件不一致，请勿直接跨条件解释峰高。');
  const withBlank=matchColumn(t,'Blank|空白')>=0;
- const batches=groupBy(rows,r=>required(r.id,'样本编号'));
+ const batches=groupBy(rows,r=>required(r.id,'样本编号'));let originPeak;
  requireThat(batches.size<=8&&rows.length<=6000,'每次最多 8 条曲线、6,000 个实测值，请按预设条件分批。');
  for(const [id,list] of batches){
   requireThat(list.length>1,'每条光谱至少需要两个波长。');
@@ -86,25 +105,34 @@ export function spectra(t,v){
    const at=x=>a.y+(x-a.x)/(r.x-a.x)*(r.y-a.y);
    if(u>l)auc+=(at(l)+at(u))*(u-l)/2
   }
-  out.push([id,pts.filter(x=>x.y===peak).map(x=>x.x).join(' / '),peak,lo,hi,auc,list[0].mode||'未记录'])
+  const peaks=pts.filter(x=>x.y===peak).map(x=>x.x),within=pts.filter(p=>p.x>=lo&&p.x<=hi);
+  const top=within.length?Math.max(...within.map(p=>p.y)):null;
+  if(peaks.length>1)flags.push(id+' 有并列最高点，保留所有峰位，不取单一偏移值。');
+  if(peaks.includes(pts[0].x)||peaks.includes(pts.at(-1).x))flags.push(id+' 的最高读数在扫描端点，请核对波段是否涵盖峰顶。');
+  if(!within.length)flags.push(id+' 的指定窗口内没有实测点，积分仅依据边界插值。');
+  if(originPeak===undefined)originPeak=peaks.length===1?peaks[0]:null;
+  const shift=peaks.length===1&&originPeak!==null?peaks[0]-originPeak:'';
+  requireThat(Number.isFinite(auc),'积分数值超出范围。请检查仪器单位。');
+  out.push([id,peaks.join(' / '),peak,lo,hi,auc,list[0].mode||'未记录',shift,within.filter(p=>p.y===top).map(p=>p.x).join(' / '),pts[0].x+'–'+pts.at(-1).x])
  }
  if(unique(out.slice(1).map(r=>key(r[3],r[4]))).length>1)flags.push('各条谱的实测波段不同，请指定共同范围后比较积分。');
  return {curve,out,flags}
 }
 export function spectraPage(p,api){
- const tool=setupSheet(p,api,{title:'光谱长表 · 同一单位下的波长与强度',fields:[['low','积分下限（nm）','number','','默认全谱'],['high','积分上限（nm）','number','','默认全谱'],['norm','显示按各自峰值归一化的谱线','check']],
+ const tool=setupSheet(p,api,{title:'光谱长表 · 同一单位下的波长与强度',fields:[['low','采集 / 积分下限（nm）','number','','默认全谱'],['high','采集 / 积分上限（nm）','number','','默认全谱'],['norm','显示按各自峰值归一化的谱线','check']],
   example:'Sample,Wavelength_nm,Intensity,Blank,Settings\n'+['Sample A','Sample B'].flatMap((s,i)=>Array.from({length:101},(_,j)=>[s,480+j*2,(4+(i?55:36)*Math.exp(-(((480+j*2-(i?596:551))/31)**2))).toFixed(3),4,'Gain 1'].join(','))).join('\n'),
-  label:'绘制光谱并积分',help:'Sample、Wavelength_nm、Intensity 为必填列。可增加 Blank 和 Settings。图上连接实测点，波段边缘线性插值，仅在各自实测范围内积分。',
+  label:'绘制光谱并积分',help:'Sample、Wavelength_nm、Intensity 为必填列。可增加 Blank 和 Settings。填入采集窗口，图上用浅灰带标出范围。波段边缘线性插值，积分基于扣空白后的信号，归一化仅改变显示。',
   run(t,v,out,api){
    const q=spectra(t,v);for(const f of q.flags)out.append(notice(f));
    const data=makeTable(q.curve,[1,...q.curve.slice(1).map(r=>r[8])]);
    data.origin=t.origin+' · 光谱转换值';data.notes=[...t.notes,...q.flags,'原始强度、空白、归一化值和采集条件见 rows.csv。各光谱仅一条轨迹。'];
    const a=analyze(data,{mode:'long',kind:'line',id:0,g:1,x:2,y:3});
    a.warns=[];plotResult(out,api,a,{width:120,unit:'spectrum',connectOwnGrid:true,integrationBandNm:[v.low||null,v.high||null],normalized:!!v.norm,xTitle:'Wavelength (nm)',yTitle:v.norm?'Normalized intensity':'Intensity (a.u.)',error:false,trajectories:false},data);
+   out.append(hint('峰位取全谱最高实测点。峰移以首条谱 '+q.out[1][0]+' 为参照，窗口峰位另列。'));
    report(out,api,'扣除空白后的峰位与积分',q.out,'spectral-peaks');
    report(out,api,'每个波长的原始值与转换值',q.curve,'spectra')
   }});
- const run=tool.go;tool.shell.bar.append(action('运行模拟光谱',()=>{tool.file.demo();tool.c.low.value='';tool.c.high.value='';run.click()}))
+ const run=tool.go;tool.shell.bar.append(action('运行模拟光谱',()=>{tool.file.demo();tool.c.low.value='520';tool.c.high.value='610';run.click()}))
 }
 
 export function matchScans(ta,tb,dictionary){

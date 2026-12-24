@@ -69,7 +69,7 @@ export function toolsGate(root,state){
   const busy=document.createElement('p');busy.className='notice';busy.textContent='正在核对成员权限…';root.append(busy);
   if(!await ensure())return;
   try{
-   const lab=await import('./hub.mjs?v=1');if(!current())return;
+   const lab=await import('./hub.mjs?v=2');if(!current())return;
    lab.paint(root,api,id);root.removeAttribute('aria-busy');
    if(id)window.scrollTo(0,0);
    verify=()=>void ensure();timer=setInterval(()=>{if(!document.hidden)verify()},90000);
@@ -77,7 +77,7 @@ export function toolsGate(root,state){
   }catch{if(current())fail('未能加载工具。请刷新工作台或检查网络连接。')}
  }
  root.addEventListener('input',e=>{if(e.isTrusted&&e.target.closest('.tl-work')&&e.target.type!=='search')dirty=true});
- root.addEventListener('click',e=>{if(dirty&&e.target.closest('a.tl-link')&&!confirm('切换工具将清除本页未导出的内容。确认离开？'))e.preventDefault()});
+ root.addEventListener('drop',e=>{if(e.isTrusted&&e.target.closest('.tl-data')&&e.dataTransfer?.files?.length)dirty=true});
  document.addEventListener('visibilitychange',()=>{if(root.hidden||!stamp)return;if(document.hidden)hidden();else verify()});
  window.addEventListener('pagehide',close);
  window.addEventListener('pageshow',e=>{if(e.persisted&&!root.hidden&&state.self)void open()});

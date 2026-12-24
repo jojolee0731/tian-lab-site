@@ -1,6 +1,6 @@
 import { createClient } from './vendor/supabase.js';
-import { createLibrary } from './resources.mjs?v=tools1';
-import { toolsGate,toolHash,atlasHash } from './lab/gate.mjs?v=1';
+import { createLibrary } from './resources.mjs?v=tools2';
+import { toolsGate,toolHash,atlasHash } from './lab/gate.mjs?v=2';
 import { blankProfile, normalizeProfile, normalizeDoi, validateProfile, paperFromCrossref, safeLink, rasterHeaderError } from './model.mjs';
 
 const $=s=>document.querySelector(s);
@@ -56,6 +56,9 @@ function showView(view){
 }
 window.addEventListener('hashchange',()=>{
   if(!state.self){updateLogin();return;}
+  if(studio.dirty()&&studio.address()!==location.hash&&!confirm('离开将清空当前工具的临时输入。已导出需要保留的内容吗？')){
+    history.replaceState(null,'',studio.address());return;
+  }
   if(atlasHash()){if(!$('#resources-view').hidden)void library.open();else showView('resources');}
   else if(toolHash())showView('tools');
   else if(!$('#resources-view').hidden||!$('#tools-view').hidden){

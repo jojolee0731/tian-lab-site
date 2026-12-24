@@ -144,3 +144,10 @@
 }
 
 .tl-data.tl-drop{outline:2px dashed #15786f;outline-offset:3px;background:#f0f9f6}
+
+.tl-mentor{padding:14px 18px;border-left:3px solid #197b70;background:#e9f3ee;margin-bottom:18px}
+#tools-view .tl-mentor h2{font-size:1.02rem}
+.tl-mentor .tl-link{white-space:nowrap}
+
+.tl-replay{margin-top:11px;gap:6px 12px}
+.tl-replay .tl-hint{flex:1 1 220px}

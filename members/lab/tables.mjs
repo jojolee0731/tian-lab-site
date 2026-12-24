@@ -175,3 +175,45 @@ export async function readFile(file){
  try{raw=new TextDecoder(utf16,{fatal:true}).decode(data)}catch{raw=new TextDecoder('gb18030',{fatal:true}).decode(data)}
  return {names:[file.name],read:()=>parseText(raw,/\.tsv$/i.test(file.name)?'\t':'')}
 }
+
+// Restore only tabular values and known controls. Never display or execute files from the archive.
+export async function readPlotObject(file){
+ const fail='请选择论文制图工具导出的 plot.json 或整包 ZIP。';
+ requireThat(file?.size&&file.size<=48*1024*1024&&/\.(?:json|zip)$/i.test(file.name),fail);
+ let raw=new Uint8Array(await file.arrayBuffer());
+ if(/\.zip$/i.test(file.name)){
+  let seen=0;
+  const files=unzipSync(raw,{filter:item=>{
+   if(item.name!=='plot.json')return false;
+   requireThat(++seen===1&&item.originalSize<=40*1024*1024,'作图记录过大或有重复文件。');return true
+  }});
+  raw=files['plot.json']
+ }
+ requireThat(raw&&raw.length<=40*1024*1024,fail);
+ let obj;
+ try{obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))}catch{throw Error(fail)}
+ return plotObject(obj)
+}
+export function plotObject(obj){
+ const bad='作图记录不完整，或与论文制图工具的格式不符。';
+ const text=(s,max=1000)=>typeof s==='string'&&s.length<=max&&!s.includes('\0');
+ requireThat(obj?.version===1&&typeof obj.example==='boolean'&&text(obj.source)&&obj.selected&&obj.style,bad);
+ const {headers:h,rows:r,sourceRows:pos,selected:c,style:s}=obj;
+ requireThat(!s.connectOwnGrid,'这是光谱记录。请用原始输入表在光谱工具复查波长和积分区间。');
+ requireThat(Array.isArray(h)&&h.length&&h.length<=MAX_COLS&&h.every(k=>text(k,10000)&&trim(k)),bad);
+ requireThat(Array.isArray(r)&&r.length&&r.length<=MAX_ROWS&&r.length*h.length<=MAX_CELLS&&r.every(row=>Array.isArray(row)&&row.length===h.length&&row.every(k=>text(k,200000))),bad);
+ requireThat(Array.isArray(pos)&&pos.length===r.length&&pos.every((x,i)=>Number.isSafeInteger(x)&&x>0&&(!i||x>pos[i-1])),bad);
+ const notes=obj.tableNotes||[];requireThat(Array.isArray(notes)&&notes.length<=100&&notes.every(x=>text(x,2000)),bad);
+ const table=makeTable([h,...r],[1,...pos],notes);requireThat(table.rows.length===r.length,bad);
+ const kinds=['auto','bar','dots','paired','box','line','scatter'];
+ requireThat(['wide','long'].includes(c.mode)&&kinds.includes(c.kind)&&kinds.slice(1).includes(obj.chart)&&['stop','mean','median'].includes(c.combine),bad);
+ const within=n=>Number.isInteger(n)&&n>=0&&n<h.length;
+ requireThat([c.id,c.g,c.x,c.y].every(n=>n===-1||within(n))&&Array.isArray(c.cols)&&c.cols.every(within)&&unique(c.cols).length===c.cols.length,bad);
+ requireThat([c.reverse,c.byRow,s.zero,s.error,s.fit,s.trajectories].every(x=>typeof x==='boolean'),bad);
+ requireThat(['89','120','183'].includes(String(s.width))&&['study','neutral','cool'].includes(s.palette)&&['standard','short','square'].includes(s.ratio),bad);
+ requireThat([s.unit,s.xTitle,s.yTitle,s.letter].every(x=>text(x))&&(obj.example||trim(s.unit)),bad);
+ const subset=(o,names)=>Object.fromEntries(names.split(' ').map(k=>[k,o[k]]));
+ const config=subset(c,'mode kind id g x y combine byRow reverse cols');
+ const style=subset(s,'width palette ratio unit xTitle yTitle letter zero error fit trajectories');
+ return {chart:obj.chart,source:obj.source,demo:obj.example,table,config,style}
+}

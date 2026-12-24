@@ -1,6 +1,6 @@
-import {csv,records,required,requireThat,isoDate,trim,unique} from './tables.mjs';
-import {node,box,notice,action,hint,field,select,form,values,formShell,importBox,metric,report,table} from './ui.mjs';
-import {today} from './records.mjs';
+import {csv,records,required,requireThat,isoDate,trim,unique} from './tables.mjs?v=2';
+import {node,box,notice,action,hint,field,select,form,values,formShell,importBox,metric,report,table} from './ui.mjs?v=2';
+import {today} from './records.mjs?v=2';
 const types={booking:'预约',service:'维护',fault:'报修'};
 const cn=x=>x?new Date(new Date(x).getTime()+28800000).toISOString().slice(0,16).replace('T',' '):'未定';
 const time=x=>{requireThat(/^\d{4}-\d\d-\d\d[T ](?:[01]\d|2[0-3]):[0-5]\d$/.test(x)&&isoDate(x.slice(0,10)),'使用 YYYY-MM-DD HH:MM 格式的北京时间。');return new Date(x.replace(' ','T')+':00+08:00').toISOString()};
@@ -8,13 +8,30 @@ const slot=(v,live=false)=>{
  const start=time(v.start),end=time(v.end);requireThat(start<end,'结束必须晚于开始。');
  if(live)requireThat(Date.parse(start)>Date.now(),'开始时间需晚于当前时间。');return {start,end}
 };
-export function overlaps(a,b){return a.start<b.end&&a.end>b.start}
+export function overlaps(a,b){return a.start<(b.end||'9999')&&(a.end||'9999')>b.start}
+const equipmentKey=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+const equipmentName=(a,b)=>equipmentKey(a)===equipmentKey(b);
+const released=x=>['已取消','已修复'].includes(x.type);
+export function dayGaps(items,date){
+ const open=Date.parse(time(date+' 00:00')),end=open+86400000;
+ const spans=items.filter(x=>!x.closed&&!released(x)).map(x=>[Date.parse(x.start),x.end?Date.parse(x.end):Infinity]).sort((a,b)=>a[0]-b[0]);
+ const gaps=[];let cursor=open;
+ const push=(a,b)=>{if(b>a)gaps.push({start:new Date(a).toISOString(),end:new Date(b).toISOString(),minutes:(b-a)/60000})};
+ for(const [a,b] of spans){if(a>=end)break;if(b<=cursor)continue;push(cursor,a);cursor=Math.max(cursor,b);if(cursor>=end)break}
+ push(cursor,end);return gaps
+}
+function showGaps(target,items,date,min=0){
+ const open=dayGaps(items,date).filter(s=>s.minutes>=min);
+ const info=node('div','tl-block',node('h3','','当日未占用时段 · 北京时间'),hint((min?'仅列出能容纳 '+min+' 分钟的空档。':'')+'结果依据当前记录，含非工作时间。请另核对仪器开放时段、使用资格及最新安排。'));
+ info.append(open.length?table([['开始','结束','可用分钟'],...open.map(x=>[cn(x.start),cn(x.end),x.minutes])],40):hint('当前日期无符合条件的空档。'));
+ target.append(info)
+}
 const calendarRows=items=>[['仪器','开始','结束','类型','登记编号','备注'],...items.map(x=>[x.equipment,cn(x.start),cn(x.end),x.type,x.who,x.note])];
 export function scheduleFrom(t){
  const items=[];
  for(const row of records(t,{label:'仪器|Equipment',start:'开始|start',end:'结束|end',type:'类型|type','id?':'登记编号|ID','note?':'备注|note'})){
   const type=required(row.type,'类型');
-  requireThat(['预约','维护','停用','报修','申请'].includes(type),'第 '+row.line+' 行类型需为预约、维护、停用、报修或申请。');
+  requireThat(['预约','维护','停用','报修','申请','已取消','已修复'].includes(type),'第 '+row.line+' 行类型需为预约、维护、停用、报修、申请、已取消或已修复。');
   const start=time(row.start),end=row.end&&row.end!=='未定'?time(row.end):null;
   requireThat(end?end>start:['报修','停用'].includes(type),'第 '+row.line+' 行的起止时间不完整。');
   items.push({equipment:required(row.label,'仪器'),who:row.id,note:row.note,type,start,end})
@@ -34,19 +51,71 @@ function localPlanner(parent,api,sole){
   const items=has?scheduleFrom(file.get()):[],v=values(c);
   const want=v.type==='预约'?{...v,...slot(v),type:'申请'}:{...v,start:time(v.start),end:v.end?slot(v).end:null};
   required(v.equipment,'仪器名称');required(v.who,'申请编号或代号');if(v.type==='报修')required(v.note,'故障说明');
-  const name=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
-  const all=items.filter(i=>name(i.equipment)===name(want.equipment));
-  const conflict=all.filter(i=>overlaps({start:i.start,end:i.end||'9999'},{start:want.start,end:want.end||'9999'}));
+  const all=items.filter(i=>equipmentName(i.equipment,want.equipment));
+  const conflict=all.filter(i=>!released(i)&&overlaps(i,want));
   const warn=v.type==='预约'&&conflict.length;
   out.append(notice(warn?'与 '+conflict.length+' 条记录冲突，请核对时段。':!has?'未提供排期表，当前只生成待确认的申请单。':v.type==='报修'?'已生成本机报修记录，需另行登记。':!all.length?'此表中未找到同名仪器。':'所导入表格中未发现冲突，仍需管理员确认。',true));
   if(all.length)report(out,api,'该仪器的已登记时段',calendarRows(all),'existing-slots');
   if(conflict.length)report(out,api,'时间重合记录',calendarRows(conflict),'overlaps');
+  if(all.length&&v.type==='预约')showGaps(out,all,v.start.slice(0,10),(Date.parse(want.end)-Date.parse(want.start))/60000);
   if(!warn){
    report(out,api,v.type==='预约'?'待确认申请':'待处理故障单',calendarRows([want]),'equipment-request');
    if(has)report(out,api,'附申请的排期草表',calendarRows([...items,want].sort((a,b)=>a.start.localeCompare(b.start))),'schedule-draft')
   }
  });
+ s.run('查看指定日空档',out=>{
+  const items=scheduleFrom(file.get()),v=values(c);
+  const all=items.filter(i=>equipmentName(i.equipment,required(v.equipment,'仪器名称')));
+  requireThat(all.length,'排期表内没有这台仪器，请核对名称。');
+  requireThat(v.start,'请在开始时间选择要查看的日期。');
+  showGaps(out,all,v.start.slice(0,10));report(out,api,'依据的排期记录',calendarRows(all),'existing-slots')
+ },'');
+ if(api.admin){
+  const help=node('details','tl-sub',node('summary','','管理本地排期副本 · 管理员'));
+  const auth=form(help,[['confirmed','我已核实设备使用资格、排期版本及处理权限','check']]);
+  help.append(hint('通过上方排期表导入含“申请”的草表。选择记录处理后请另存新版本。此副本不会写入共享日历。'));
+  const manual=s.run('处理排期副本',out=>{
+   requireThat(auth.confirmed.checked,'请先核对资格及排期版本。');
+   const items=scheduleFrom(file.get());
+   const choices=items.map((x,i)=>[i,[x.equipment,x.type,cn(x.start),x.who].join('　')]).filter(([i])=>!released(items[i]));
+   requireThat(choices.length,'没有可处理的记录。');
+   const choice=select(choices),area=box('');
+   const controls=box('tl-grid'),v=form(controls,[['memo','确认、取消或修复说明']]);
+   const buttons=box('tl-actions');
+   const paint=()=>{
+    const index=Number(choice.value),item=items[index];area.replaceChildren();buttons.replaceChildren();
+    for(const type of item.type==='申请'?['预约','已取消']:['报修','停用'].includes(item.type)?['已修复']:['已取消']){
+     const title=type==='预约'?'确认本地预约':type==='已修复'?'登记恢复时间':'取消本地记录';
+     buttons.append(action(title,async()=>{
+      if(!await api.ensure()||!area.isConnected)return;
+      try{
+       const revised=reviseSchedule(items,index,type,values(v).memo);area.replaceChildren(notice('已生成本地副本，尚未保存。下载后请以最新文件为准。',false));
+       report(area,api,'本地处理回执',calendarRows([revised[index]]),'local-receipt');
+       report(area,api,'更新后的完整排期副本',calendarRows(revised),'schedule-updated')
+      }catch(e){area.replaceChildren(notice(e.message))}
+     }))
+    }
+   };
+   choice.onchange=paint;v.memo.oninput=()=>area.replaceChildren();paint();
+   out.append(field('当前文件中的记录',choice),controls,buttons,area)
+  },'');
+  help.append(manual);s.head.append(help)
+ }
  s.bar.append(action('运行冲突示例',()=>{file.demo();for(const [k,x] of Object.entries({equipment:'示例仪器 A',type:'预约',who:'R02',start:date+'T10:00',end:date+'T11:30',note:''}))c[k].value=x;go.click()}))
+}
+export function reviseSchedule(items,i,type,memo,now=new Date().toISOString()){
+ const x=items[i];required(memo,'处理说明');
+ requireThat(x&&!released(x),'原记录不存在或已关闭。');
+ const fault=['报修','停用'].includes(x.type);
+ requireThat(fault?type==='已修复':type==='已取消'||(type==='预约'&&x.type==='申请'),'此记录不适用该操作。');
+ if(type==='预约'){
+  requireThat(x.start>now,'已过开始时间，不能事后确认预约。');
+  requireThat(!items.some((y,j)=>j!==i&&equipmentName(y.equipment,x.equipment)&&!released(y)&&overlaps(x,y)),'与排期中其他记录重叠。未生成确认单。')
+ }
+ if(fault)requireThat(cn(now)>cn(x.start),'恢复时间应晚于故障开始时间，最小记录单位为分钟。');
+ const revised={...x,type,note:[x.note,x.type+' → '+type+'　'+cn(now)+'　'+memo].filter(Boolean).join(' / ')};
+ if(fault)revised.end=now;
+ return items.map((r,j)=>j===i?revised:r)
 }
 function message(e){
  if(e?.code==='23P01')return '刚选的时段已被占用，请刷新并重选。';
@@ -100,6 +169,10 @@ export function calendarPage(parent,api){
   const eq=list.find(i=>String(i.id)===selected),equipment=eq.id;
   const mine=items.filter(e=>e.equipment===equipment),active=mine.filter(e=>!e.closed&&(!e.end||Date.parse(e.end)>Date.now()));
   live.append(field('仪器',choice),metric(['设备状态',!eq.enabled?'停用':eq.fault?'故障':'开放'],['本人权限',eq.permitted?'可预约':'待授权'],['当前及后续占用',active.filter(e=>e.end).length]));
+  const vacancy=box(''),day=node('input');day.type='date';day.value=today();
+  day.onchange=()=>{vacancy.replaceChildren();if(isoDate(day.value))showGaps(vacancy,mine,day.value)};
+  const dates=node('details','tl-sub',node('summary','','查看指定日空档'),field('查询日期',day),vacancy);
+  dates.ontoggle=()=>{if(dates.open)day.onchange()};live.append(dates);
   const entry=box('tl-grid'),f=form(entry,[['type','事项',Object.entries(types).filter(([k])=>admin||k!=='service')],
    ['start','起始时间','datetime-local'],['end','结束时间','datetime-local'],['note','说明（报修必填）','text','','最多 360 字']]);
   const send=action('确认预约',()=>{

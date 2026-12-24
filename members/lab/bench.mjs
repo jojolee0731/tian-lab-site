@@ -1,5 +1,5 @@
-import {unique,number,positive,integer,required,records,groupBy,requireThat,trim,numeric,fmt,mean,sd,csv,matchColumn} from './tables.mjs';
-import {box,node,hint,notice,action,select,field,table,report,metric,formShell,form,values,importBox,setupSheet,setupForm,printNote} from './ui.mjs';
+import {unique,number,positive,integer,required,records,groupBy,requireThat,trim,numeric,fmt,mean,sd,csv,matchColumn} from './tables.mjs?v=2';
+import {box,node,hint,notice,action,select,field,table,report,metric,formShell,form,values,importBox,setupSheet,setupForm,printNote,printable} from './ui.mjs?v=2';
 export function designPage(parent,api){
  setupSheet(parent,api,{title:'各组设计 · 一组一批次一行',help:'以同一套实验中的可比较组为单位，按批次拆行。角色填写“对照”或“处理”，n 是计划独立单位数。',
  example:'组别,角色,批次,n\nVehicle,对照,D1,6\nTreatment,处理,D2,6',
@@ -170,7 +170,8 @@ export function platePage(p,api){
   const r=plate(a,b,+c.size.value);
   out.append(metric(['已分配孔',a.rows.length],['成功匹配读数',r.n],['待复查',r.alerts.length]));
   if(r.alerts.length)report(out,api,'缺孔与异常',[['孔号','提示'],...r.alerts],'well-issues');
-  report(out,api,'板图 · 每格为样本编号',r.grid,'plate-layout',16);
+  const board=report(out,api,'板图 · 每格为样本编号',r.grid,'plate-layout',16);
+  board.querySelector('.tl-split').append(api.download('下载横向打印版','plate-layout.html',()=>printable(c.size.value+' 孔板 · 样本编号',{rows:r.grid,demo:api.demo}),'text/html;charset=utf-8'));
   report(out,api,'逐孔记录',r.matched,'plate-data');
   if(r.n)report(out,api,'按样本与角色汇总复孔',r.repeats,'technical-replicates')
  });

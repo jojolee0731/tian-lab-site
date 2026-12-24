@@ -22,7 +22,7 @@
     caption.replaceWith(caption.textContent + ' ', retry);
   }
   const timer = setTimeout(offerRetry, 15000);
-  import('./app.js?v=tools1').catch(() => {
+  import('./app.js?v=tools2').catch(() => {
     clearTimeout(timer);
     offerRetry();
   });

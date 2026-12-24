@@ -1,7 +1,7 @@
-import {csv,fmt,zipFiles,requireThat,unique,trim,regression,groupBy} from './tables.mjs';
-import {infer,kinds,analyze,summaryHeader,unitsHeader,audit,prism} from './quant.mjs';
-import {box,node,hint,notice,action,select,input,field,table,report,metric,formShell,form,values,importBox} from './ui.mjs';
-import {drawPlot,checkPlot,svgString,pngOf} from './plots.mjs';
+import {readPlotObject,csv,fmt,zipFiles,requireThat,unique,trim,regression,groupBy} from './tables.mjs?v=2';
+import {infer,kinds,analyze,summaryHeader,unitsHeader,audit,prism,prismMap} from './quant.mjs?v=2';
+import {box,node,hint,notice,action,select,input,field,fileLabel,fillExample,table,report,metric,formShell,form,values,importBox} from './ui.mjs?v=2';
+import {drawPlot,checkPlot,svgString,pngOf} from './plots.mjs?v=2';
 const experiments={
  group:'ID,Group,Value\n'+[['Vehicle',[4.7,5.8,6.1,5.5,4.9,6.4]],['Low',[6.2,6.6,7.3,5.7,6.5,7.7]],['High',[8.2,6.7,8,7.5,9.4,7.8]]].flatMap(([g,a])=>a.map((v,i)=>g[0]+(i+1)+','+g+','+v)).join('\n'),
  paired:'ID,Before,After\nA01,6.1,5.3\nA02,6.5,6.7\nA03,8.1,5.4\nA04,7.2,6.0\nA05,5.9,4.8\nA06,7.5,5.9',
@@ -13,7 +13,7 @@ const experiments={
 const describe={bar:'Bars show the mean and whiskers show sample SD. Points are unit-level observations. A single observation has no SD.',dots:'Points denote individual units. Horizontal lines denote group means where n ≥ 2.',box:'Boxes show the median and interquartile range (linear quantiles). Whiskers extend to the most extreme observations within 1.5 × IQR. All unit values are overlaid.',paired:'Points with matching pair identifiers are connected. Conditions follow the displayed order.',line:'Lines connect observed group means at successive sampled values of X. Missing grid positions are not imputed.',scatter:'Each point is an observed X–Y pair.'};
 export function plotResult(dst,api,a,o,source){
  const svg=drawPlot(a,{...o,demo:api.demo});
- const caption=(o.connectOwnGrid?'Lines join measured points on each spectrum’s own wavelength grid.':describe[a.kind])+(a.kind==='line'&&o.error!==false?' Error bars indicate sample SD for n ≥ 2.':'')+(a.kind==='line'&&o.trajectories?' Faint traces show individual observations.':'')+(a.kind==='scatter'&&o.fit?' Straight lines are descriptive least-squares fits where X varies.':'');
+ const caption=(o.connectOwnGrid?'Lines join measured points on each spectrum’s own wavelength grid.'+(o.integrationBandNm?.every(x=>x!=null)?' The shaded interval marks '+o.integrationBandNm.join('–')+' nm.':'')+(o.normalized?' Each curve is divided by its positive maximum.':''):describe[a.kind])+(a.kind==='line'&&o.error!==false?' Error bars indicate sample SD for n ≥ 2.':'')+(a.kind==='line'&&o.trajectories?' Faint traces show individual observations.':'')+(a.kind==='scatter'&&o.fit?' Straight lines are descriptive least-squares fits where X varies.':'');
  const n=a.groups.map(g=>{
   const rows=a.stats.filter(s=>s.g===g);
   const ids=new Set(a.units.filter(v=>v.g===g).map(v=>v.id)).size;
@@ -26,7 +26,7 @@ export function plotResult(dst,api,a,o,source){
  if(warning){dst.append(notice(warning));return}
  const demo=!!api.demo,sourceFile=source.origin||'table',unit=o.unit||'independent unit';
  const metadata={version:1,example:demo,source:sourceFile,headers:source.headers,selected:a.config,chart:a.kind,style:o,unit,
-  nByGroup:n,description:caption,notes:[...a.warns,...(source.notes||[])],statement:'Descriptive plot. No row-wise inference or automatic significance testing.',sourceLineColumn:'_source_row'};
+  nByGroup:n,description:caption,tableNotes:source.notes||[],notes:unique([...a.warns,...(source.notes||[])]),statement:'Descriptive plot. No row-wise inference or automatic significance testing.',sourceLineColumn:'_source_row'};
  const info=[
   demo?'SIMULATED EXAMPLE / 模拟示例，不得作研究结果使用':'Source record / 作图记录',
   'Source: '+sourceFile,'Chart: '+a.kind,'Unit: '+unit,n,caption,
@@ -65,6 +65,31 @@ export function quantPage(parent,api,mode){
  let controls={},cols=[];
  const example=qc?experiments.check:experiments.group;
  const data=importBox(h,api,{example,onChange:remap,preview:3});
+ if(graph){
+  const recover=fileLabel('恢复作图记录','.zip,.json'),status=box('tl-restore-status');status.setAttribute('aria-live','polite');
+  const section=box('tl-actions tl-replay',recover.label,hint('选择本工具导出的整包 ZIP 或 plot.json，恢复数据、图型与样式。'));
+  h.append(section,status);
+  let readVersion=0;
+  recover.el.onchange=async()=>{
+   const file=recover.el.files?.[0];if(!file)return;recover.el.value='';
+   const ticket=++readVersion;status.replaceChildren(hint('正在读取作图记录…'));
+   try{
+    if(!await api.ensure())return;
+    const project=await readPlotObject(file);
+    if(!api.current()||ticket!==readVersion||!h.isConnected)return;
+    const checked=analyze(project.table,project.config);
+    requireThat(checked.kind===project.chart,'记录中的图型与当前数据不符，请从原表重建。');
+    if(map.childElementCount&&!confirm('恢复作图记录会替换当前表格和设置。确认已经保存吗？')){status.replaceChildren();return}
+    data.restore(project.table,project.source,project.demo);
+    fillExample(controls,project.config);
+    cols.forEach((c,i)=>c.checked=project.config.cols.includes(i));
+    fillExample(custom,project.style);sync();
+    status.replaceChildren(notice('已按记录恢复。请核对表头、实验单位和重复处理规则，确认后点击“生成论文图”。',false))
+   }catch(e){if(api.current()&&ticket===readVersion)status.replaceChildren(notice('恢复失败。'+(/[\u4e00-\u9fff]/.test(e.message)?e.message:'请使用由论文制图工具导出的完整文件。')))}
+  };
+  h.addEventListener('input',e=>{if(e.target!==recover.el){readVersion++;status.replaceChildren()}});
+  for(const t of ['click','drop'])h.addEventListener(t,e=>{if(e.target.closest('.tl-data,.tl-demos')){readVersion++;status.replaceChildren()}})
+ }
  h.append(show,map);
  const custom=graph?form(opts,[
   ['unit','独立实验单位（实测数据必填）','text','','如 mouse 或独立培养批次'],['width','成图宽度',[['89','单栏 · 89 mm'],['120','中幅 · 120 mm'],['183','双栏 · 183 mm']]],
@@ -77,10 +102,10 @@ export function quantPage(parent,api,mode){
  if(graph){unitField.remove();h.append(node('details','tl-sub tl-design',node('summary','','图面设置 · 轴标题、图宽、配色和图版字母'),opts))}
  if(!qc){
   show.append(hint('模拟示例'));
-  for(const [k,title] of [['group','独立组'],['box','分布'],['paired','配对'],['line','时间'],['scatter','相关']]){
+  for(const [k,title] of [['group','独立组'],...(graph?[['dots','原始点']]:[]),['box','分布'],['paired','配对'],['line','时间'],['scatter','相关']]){
    show.append(action(title,()=>{
-    data.paste(experiments[k],true);
-    controls.kind.value=k==='group'?'bar':k;
+    data.paste(k==='dots'?experiments.group:experiments[k],true);
+    controls.kind.value=graph?(k==='group'?'bar':k):k==='paired'?'paired':['line','scatter'].includes(k)?'line':'dots';
     if(k==='paired')controls.id.value='0';
     if(graph){
      custom.unit.value='simulated unit';custom.yTitle.value='Signal (a.u.)';
@@ -97,7 +122,7 @@ export function quantPage(parent,api,mode){
   if(!t)return;
   const m=infer(t),grid=box('tl-grid'),options=t.headers.map((v,i)=>[i,v]);
   const pick=(id,title,none='不使用')=>[id,title,[[-1,none],...options],String(m[id])];
-  const specs=qc?[pick('id','独立编号'),pick('g','组别'),pick('y','数值'),pick('x','时间或条件'),pick('sub','视野或孔位'),pick('batch','批次'),['pair','同一编号允许跨条件配对','check']]:[
+  const specs=qc?[pick('id','独立编号'),pick('g','组别'),pick('y','数值'),pick('x','时间或条件'),pick('section','切片编号（可选）'),pick('sub','视野或孔位'),pick('batch','批次'),['pair','同一编号允许跨条件配对','check']]:[
    ['mode','表格布局',[['long','长表 · 每行一条观测'],['wide','宽表 · 每列一个组或条件']],m.mode],
    ['kind',graph?'图型':'目标格式',graph?Object.entries(kinds):[['auto','自动选择'],['dots','分组列'],['paired','按编号配对'],['line','XY 序列']]],
    pick('id','独立单位或配对编号','无编号'),pick('g','组别或条件','只有一组'),pick('y','纵轴数值'),pick('x','横轴数值','无时间或剂量'),
@@ -134,16 +159,18 @@ export function quantPage(parent,api,mode){
  }
  const go=s.run(qc?'开始核对':graph?'生成论文图':'生成 Prism 导入表',(out)=>{
   const t=data.get(),v=values(controls);
-  for(const k of ['id','g','x','y','sub','batch'])v[k]=Number(v[k]??-1);
+  for(const k of ['id','g','x','y','section','sub','batch'])v[k]=Number(v[k]??-1);
   if(qc){
    const q=audit(t,v);
    out.append(metric(['原始行数',t.rows.length],['唯一编号',q.distinct],['待核对事项',q.problems.length]));
+   if(q.nested)out.append(notice('共 '+t.rows.length+' 行观测，涉及 '+q.distinct+' 个不同的单位编号。'+q.nested+' 个单位在同组、同一时间下有多条记录。请按独立分组的实验单位计算 n，视野、切片和复孔不能逐行计为独立重复。'));
    if(q.problems.length)out.append(notice('编号冲突或缺项会影响 n。下表按原始编号列出，修正前不作为最终样本量。'));
    report(out,api,'各组原始记录',[['组别','行数','编号数','有效值行数','有值编号数'],...q.totals],'groups');
    report(out,api,'逐项核对',[['行号或编号','问题','依据'],...q.problems],'issues');
    report(out,api,'单位内描述性汇总',[['编号','组别','时间','行数','有效值数','有效值均值','源行'],...q.records],'unit-review');return
   }
   v.cols=cols.flatMap((c,i)=>c.checked?[i]:[]);
+  v.forPrism=mode==='prism';
   const a=analyze(t,v);
   out.append(metric(['有效测量',a.rawN],['独立编号',a.distinct],['汇总后观测',a.units.length],['组或条件',a.groups.length]));
   for(const w of a.warns)out.append(notice(w));
@@ -152,8 +179,9 @@ export function quantPage(parent,api,mode){
    requireThat(o.unit||api.demo,'请填写独立实验单位，例如动物、供体或独立培养批次。');
    plotResult(out,api,a,o,t)
   }else{
-   if(a.kind==='line')out.append(hint('同一编号在不同时间点共用一列，未测位置留空。请在 Prism 中选择 XY。'));
+   out.append(hint(a.kind==='line'?'在 Prism 中选择 XY。首列为 X，后续每列为组别和独立编号。同一编号共用一列，未测位置留空。':a.kind==='paired'?'首列为配对编号，每列一个条件，同一行属于同一独立单位。未配齐的格子保持空白。':'每组一列，列内每个数值为一个独立单位。同一行的不同组不表示配对。'));
    report(out,api,'Prism 可导入表',prism(a),'prism-data');
+   report(out,api,'导出单元格与源行对应',prismMap(a),'prism-cells',8);
   }
   report(out,api,'编号与原始行对应',[unitsHeader,...a.processed],'unit-map',6);
   report(out,api,'描述统计',[summaryHeader,...a.summary],'summary',8)

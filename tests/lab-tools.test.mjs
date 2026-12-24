@@ -146,3 +146,92 @@ test('public identifier checks require a matching response and never interpret H
  assert.throws(()=>fromCrossref({DOI:doi},'10.1111/example'),/不符/);
  assert.throws(()=>fromPubmed({uid:'1'},'2'),/未找到/);
 });
+
+import {prismMap} from '../members/lab/quant.mjs';
+import {meetingBundle} from '../members/lab/records.mjs';
+import {calibration} from '../members/lab/special.mjs';
+import {dayGaps,reviseSchedule} from '../members/lab/calendar.mjs';
+import {printable} from '../members/lab/ui.mjs';
+import {readPlotObject,plotObject,zipFiles} from '../members/lab/tables.mjs';
+
+test('Prism preserves an absent partner without permitting incomplete paired plots',()=>{
+ const wide='ID,Before,After\nA,2,0\nB,9,\nC,,';
+ assert.throws(()=>plot(wide,{kind:'paired'}),/不完整/);
+ const a=plot(wide,{kind:'paired',forPrism:true});
+ assert.deepEqual(prism(a),[['Pair ID','Before','After'],['A',2,0],['B',9,''],['C','','']]);
+ assert.deepEqual(prismMap(a)[4],['C3','After','B','','',3,'原值留空']);
+ const long=plot('ID,Group,Value\na,before,1\na,after,2\nb,after,4\nc,after,\nc,before,0',{kind:'paired',forPrism:true});
+ assert.deepEqual(prism(long)[2],['b','',4]);
+ assert.equal(prismMap(long)[3].at(-1),'缺少配对条件');assert.equal(prismMap(long).at(-1).at(-1),'原值留空');
+});
+test('Prism cell provenance survives reversing groups and repeated measurements',()=>{
+ const a=plot('ID,Group,Value\n1,B,2\n1,B,6\n2,A,4',{combine:'mean',reverse:true});
+ assert.deepEqual(prismMap(a)[2],['B2','B','1','',4,'2|3','单位内汇总']);
+ const xy=plot('ID,Group,X,Value\nA,G,2,3\nA,G,0,1\nB,G,2,8');
+ assert.equal(prismMap(xy).at(-1)[0],'C3');
+});
+test('weekly batch preserves duplicate rows, sources and unambiguous dates',()=>{
+ const labels='课题,关键发现,证据位置,尚待解决,可选方案,需要导师决定,下一步,负责人,截止日期,会议决定\n';
+ const row='组一,信号,图一,未定,核对,是否核对,查看,A,2026-12-31,';
+ const b=meetingBundle([read(labels+row),read(labels+row)]);
+ assert.equal(b.items.length,2);assert.equal(b.dups.length,1);
+ assert.throws(()=>meetingBundle([read(labels+row.replace('12-31','02-31'))]),/日期/);
+ assert.throws(()=>meetingBundle([read('课题\nTest')]),/缺少/);
+});
+test('a supplied calibration curve cannot be used for extrapolation or conflicting units',()=>{
+ const v={source:'signal',slope:'2',intercept:'1',minC:'0',maxC:'2'};
+ const t=read('ID,Reading\nA,1\nB,5');
+ const x=calibration(t,v);assert.deepEqual(x.t.rows.map(r=>r.at(-1)),['0','2']);
+ assert.deepEqual(x.audit[2],[3,'5',2,2,1,0,2]);
+ assert.throws(()=>calibration(t,{...v,maxC:'1.9'}),/外推/);
+ assert.throws(()=>calibration(read('ID,Reading,Concentration\nA,1,1'),v),/已有/);
+});
+test('spectral peak displacement retains ties, calibration ranges and acquisition changes',()=>{
+ const r=spectra(read('ID,Wavelength,Signal,Settings\nA,500,1,G1\nA,520,5,G1\nA,540,3,G1\nB,501,3,G2\nB,525,6,G2\nB,540,2,G2'),{low:510,high:530});
+ assert.equal(r.out[2][7],5);assert.equal(r.out[2][8],'525');assert.ok(r.flags.some(x=>x.includes('采集条件')));
+});
+test('local gaps merge overlaps and handle unbounded faults, cancellation and cross-midnight usage',()=>{
+ const t=scheduleFrom(read('Equipment,Start,End,Type\nX,2035-01-01 23:00,2035-01-02 02:00,维护\nX,2035-01-02 01:00,2035-01-02 03:00,预约\nX,2035-01-02 09:00,2035-01-02 15:00,已取消\nX,2035-01-02 11:00,,报修'));
+ assert.deepEqual(dayGaps(t,'2035-01-02').map(x=>x.minutes),[480]);
+ assert.equal(dayGaps(t,'2035-01-03').length,0);
+});
+test('admin local copies require a future nonconflicting request and never mutate the imported roster',()=>{
+ const base=scheduleFrom(read('Equipment,Start,End,Type\nA,2035-01-02 08:00,2035-01-02 10:00,维护\nA,2035-01-02 10:00,2035-01-02 11:00,申请'));
+ const now='2034-11-24T01:00:00.000Z';
+ assert.equal(reviseSchedule(base,1,'预约','登记',now)[1].type,'预约');
+ assert.equal(base[1].type,'申请');
+ assert.throws(()=>reviseSchedule([...base,{...base[1],equipment:'Ａ '}],1,'预约','登记',now),/重叠/);
+ assert.throws(()=>reviseSchedule(base,1,'预约','登记','2036-01-02T00:00:00.000Z'),/已过/);
+});
+test('standalone print pages are self-contained, script-free and escape user input',()=>{
+ const html=printable('X <tag>',{lines:['<b>text</b> & value'],demo:true});
+ assert.match(html,/模拟示例/);assert.match(html,/&lt;b&gt;text/);assert.doesNotMatch(html,/<b>|<tag>|<script/i);
+ assert.match(printable('plate',{rows:[Array(25).fill('W')]}),/A4 landscape/);
+});
+test('plot ZIP replay reads only the checked JSON rows and whitelisted controls',async()=>{
+ const r=read('ID,Group,Value\n1,G,0\n2,G,2\n3,G,4');
+ const body={version:1,chart:'bar',example:true,headers:r.headers,source:'worksheet',sourceRows:r.lines,rows:r.rows,
+  selected:{id:0,g:1,x:-1,y:2,mode:'long',kind:'auto',byRow:false,reverse:false,cols:[2],combine:'stop'},
+  style:{unit:'batch',xTitle:'',yTitle:'Test',letter:'a',width:'89',palette:'study',ratio:'standard',fit:false,zero:false,error:true,trajectories:true,unused:'do not keep'}};
+ const f=new Blob([zipFiles({'plot.json':JSON.stringify(body),'panel.svg':'unused'})]);f.name='source.zip';
+ const p=await readPlotObject(f);assert.equal(p.style.unused,undefined);assert.equal(p.demo,true);
+ assert.equal(analyze(p.table,p.config).kind,'bar');assert.deepEqual(p.table.rows,r.rows);
+ assert.throws(()=>plotObject({...body,sourceRows:[1,2,2]}));
+ assert.throws(()=>plotObject({...body,selected:{...body.selected,cols:[40]}}));
+ assert.throws(()=>plotObject({...body,style:{...body.style,connectOwnGrid:true}}),/光谱/);
+});
+
+test('three independent animals with ten fields each keep n=3, including recycled field IDs on separate slices',()=>{
+ const t=read('ID,Group,Slice,Field,Value\n'+Array.from({length:30},(_,i)=>[1+Math.floor(i/10),'A',1+Math.floor((i%10)/5),1+i%5,i+2].join(',')).join('\n'));
+ const q=audit(t,infer(t));
+ assert.deepEqual(q.totals[0],['A',30,3,30,3]);assert.equal(q.nested,3);assert.equal(q.measures,30);assert.equal(q.problems.length,0)
+});
+
+import {referenceInputs,typedIdentifier} from '../members/lab/literature.mjs';
+test('explicit bibliography columns keep local row IDs private and verify both external identifiers',()=>{
+ const t=read('ID,DOI,PMID,Title\n001,10.1000/example,345,Local note\n002,,,Empty\n003,001,,Error');
+ const v=referenceInputs(t);
+ assert.deepEqual(v.slice(0,2).map(typedIdentifier),['10.1000/example','PMID:345']);
+ assert.equal(v[0].line,v[1].line);assert.equal(v[0].expected.title,'Local note');
+ assert.throws(()=>typedIdentifier(v[2]));assert.throws(()=>typedIdentifier(v[3]));
+});

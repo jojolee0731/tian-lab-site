@@ -1,4 +1,4 @@
-import {readFile,parseText,csv,trim,requireThat,fmt} from './tables.mjs';
+import {readFile,parseText,csv,trim,requireThat,fmt} from './tables.mjs?v=2';
 export function node(tag,cls='',...items){
  const el=document.createElement(tag);if(cls)el.className=cls;
  for(const obj of items.flat())if(obj!=null)el.append(obj instanceof Node?obj:String(obj));
@@ -61,7 +61,7 @@ export function report(target,api,title,rows,name,limit=12){
 }
 export function printNote(target,api,title,lines,name='record'){
  const pre=node('pre','tl-note',lines.join('\n'));
- target.append(box('tl-block',box('tl-split',node('h3','',title),api.download('下载记录',name+'.txt',()=>'\uFEFF'+title+'\n\n'+lines.join('\n')+'\n','text/plain;charset=utf-8')),pre))
+ target.append(box('tl-block',box('tl-split',node('h3','',title),box('tl-actions',api.download('下载记录',name+'.txt',()=>'\uFEFF'+title+'\n\n'+lines.join('\n')+'\n','text/plain;charset=utf-8'),api.download('下载打印版',name+'-print.html',()=>printable(title,{lines,demo:api.demo}),'text/html;charset=utf-8'))),pre))
 }
 export function formShell(parent,api){
  const card=box('tl-card'),head=box('tl-input'),bar=box('tl-actions'),out=box('tl-out'),feedback=box('tl-feedback');
@@ -142,7 +142,9 @@ export function importBox(parent,api,{title='导入数据',example='',onChange=(
  list.append(action('清空表格',clear));
  pane.append(box('tl-split',node('h3','',title),list),hint('可拖入 Excel .xlsx、CSV、TSV · 24 MB 以内 · 首行为列名 · 文件留在本机'),details,source,info);
  parent.append(pane);
- return {get:()=>{requireThat(t,'请先导入表格或载入示例。');return t},clear,demo,paste,info,raw,picker:picker.el}
+ return {get:()=>{requireThat(t,'请先导入表格或载入示例。');return t},clear,demo,paste,info,raw,picker:picker.el,
+  restore(data,source,demo){serial++;raw.value='';reset();accept(data,source,demo)}
+ }
 }
 export function fillExample(controls,data){
  for(const [k,x] of Object.entries(data)){
@@ -172,4 +174,18 @@ export function setupSheet(parent,api,{example,fields=[],help,run,label='开始�
  const grid=box('tl-grid');shell.head.append(grid);const c=form(grid,fields);if(extra)extra(shell,file,c);
  const go=shell.run(label,(target,fresh)=>run(file.get(),values(c),target,api,fresh));
  return {file,c,shell,go}
+}
+
+// A stand-alone, script-free print document. Imported strings are escaped, including markup.
+export function printable(title,{lines,rows,demo=false}={}){
+ const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+ const landscape=!!rows&&rows[0].length>7;
+ const content=rows?'<table><thead><tr>'+rows[0].map(x=>'<th scope="col">'+escape(x)+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.slice(1).map(a=>'<tr>'+a.map((x,j)=>j?'<td>'+escape(x)+'</td>':'<th scope="row">'+escape(x)+'</th>').join('')+'</tr>').join('')+'</tbody></table>':
+ lines.map(x=>'<p>'+escape(x)+'</p>').join('');
+ return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+ '<meta http-equiv="Content-Security-Policy" content="default-src \'none\';style-src \'unsafe-inline\';base-uri \'none\';form-action \'none\'"><meta name="referrer" content="no-referrer"><title>'+escape(title)+'</title>'+
+ '<style>@page{size:A4 '+(landscape?'landscape':'portrait')+';margin:12mm}body{max-width:'+(landscape?273:186)+'mm;margin:0 auto;padding:0;color:#192d2d;background:white;font:10.5pt/1.48 Arial,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}header{color:#426361;font-size:9pt;border-bottom:.35mm solid #136456;padding-bottom:2.6mm}h1{font-weight:600;font-size:16pt;line-height:1.3;margin:3.5mm 0}p{margin:1.5mm 0;white-space:pre-wrap}p:empty{height:2mm}table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:'+(rows?.[0]?.length>=20?'7.4':'9')+'pt}th,td{border:.24mm solid #829792;padding:1mm .5mm;height:5mm}th{background:#eef4f2}th:first-child{width:8mm}tr{break-inside:avoid}strong{color:#95451c}aside{color:#426361;font-size:9pt;margin-top:5mm}@media screen{body{padding:1rem;min-width:'+(landscape?'860px':'0')+'}}@media print{aside{display:none}}</style></head><body>'+
+ '<header>TIAN LAB　 /　 组内工作记录'+(demo?'　 <strong>模拟示例 · 请勿用作实验记录</strong>':'')+'</header><h1>'+escape(title)+'</h1>'+content+
+ '<aside>文件只保存在本机。用浏览器的“打印”选择 A4 纸张，长编号或多行记录请在预览中核对分页。</aside></body></html>'
 }

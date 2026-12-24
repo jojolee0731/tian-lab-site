@@ -1,5 +1,5 @@
-import {records,csv,trim,required,requireThat,groupBy,unique,isoDate,key} from './tables.mjs';
-import {box,node,action,notice,hint,table,report,form,values,formShell,fillExample,metric,importBox,printNote} from './ui.mjs';
+import {records,csv,readFile,makeTable,trim,required,requireThat,groupBy,unique,isoDate,key} from './tables.mjs?v=2';
+import {box,node,action,notice,field,fileLabel,hint,table,report,form,values,formShell,fillExample,metric,importBox,printNote} from './ui.mjs?v=2';
 export const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 function list(arr,alt='暂无'){return arr.length?arr.map((s,i)=>(i+1)+'. '+s):[alt]}
 const trackers={
@@ -54,7 +54,7 @@ const trackers={
   }
  },
  weekly:{
-  title:'组会与待决问题',unit:'进展',tip:'一项进展对应一个问题和下一步。证据位置可写图号或内部编号。记录只在当前页面和本人下载的文件中保留。',
+  title:'组会与待决问题',unit:'进展',tip:'一项进展对应一个问题和下一步。保存进度表后，可将 CSV 交给导师汇总。导师回传的表格也可导回本页。这里不会自动发送。',
   keys:['课题','关键发现','证据位置','尚待解决','可选方案','需要导师决定','下一步','负责人','截止日期','会议决定'],
   dates:[8],samples:[['示例课题','不同批次的方向不一致','图 1，源表第 3–8 行','需确认批次定义','按批次拆分或复核原分组','是否优先核实批次','核对原始编号','成员 A',today(),'']],
   analyze(rows,out,api){
@@ -149,4 +149,78 @@ export function recordPage(parent,api,id){
   api.demo=true;rows.splice(0,rows.length,...task.samples);reset();show();go.click()
  }),action('清空清单',()=>{if(!confirm('清空当前工具的记录和输入？'))return;rows.length=0;api.demo=false;imp.clear();reset();show();s.invalidate()}));
  reset();show()
+}
+
+export function meetingBundle(tables){
+ const schema=trackers.weekly.keys,items=[],keys=new Map,dups=[];
+ requireThat(tables.length>0&&tables.length<=35,'请选择 1–35 份周报进度表。');
+ for(const [i,table] of tables.entries()){
+  const source=(i+1)+' · '+(table.origin||'进度表');
+  const cols=schema.map(name=>{
+   const j=table.headers.indexOf(name);
+   requireThat(j!==-1,source+' 缺少“'+name+'”列。请使用组会工具导出的完整进度表。');
+   return j
+  });
+  requireThat(table.rows.length<=300,source+' 超过 300 行，请按学生或汇报周拆分。');
+  for(const [n,row] of table.rows.entries()){
+   const r=cols.map(j=>row[j]),location=source+' 第 '+table.lines[n]+' 行';
+   required(r[0],location+' 的课题名称');
+   requireThat(!r[8]||isoDate(r[8]),location+' 截止日期请使用 YYYY-MM-DD。');
+   const k=key(...r);
+   if(keys.has(k))dups.push([location,keys.get(k),r[0]]);else keys.set(k,location);
+   items.push({i,r,source,line:table.lines[n],location})
+  }
+ }
+ return {items,dups,schema}
+}
+export function mentorPage(parent,api){
+ requireThat(api.admin,'导师汇总视图限管理员使用。');
+ const s=formShell(parent,api),files=fileLabel('选择多份进度表','.csv,.xlsx,.tsv',true),state=hint('尚未选择文件');
+ const note='请选取成员主动交来的“组会与待决问题”完整进度表。每个文件使用一个工作表。汇总与批注只在当前页面内处理，不会自动查看成员草稿或发送资料。';
+ s.head.append(hint(note),box('tl-actions',files.label,state));
+ files.el.onchange=()=>{api.demo=false;state.textContent='已选 '+files.el.files.length+' 份进度表'};
+ const go=s.run('汇总成员周报',async(out,fresh)=>{
+  const tables=[];
+  if(api.demo){
+   for(const [j,g] of ['示例课题甲','示例课题乙'].entries()){
+    const t=makeTable([trackers.weekly.keys,[g,'不同时间点读数不同','图 '+(j+1),'需要复核数据','先复核分组','确定复核顺序','核对原始表','成员 '+(j+1),today(),j?'已安排复核':'']]);t.origin='示例 '+(j+1);tables.push(t)
+   }
+  }else{
+   const selected=[...files.el.files];
+   requireThat(selected.length<=35&&selected.reduce((n,f)=>n+f.size,0)<=48*1024*1024,'单次最多 35 个文件，合计 48 MB。');
+   for(const file of selected){
+    if(!fresh())return;
+    const src=await readFile(file);if(!fresh())return;
+    requireThat(src.names.length===1,file.name+' 有多个工作表。请仅保留本次周报页，或使用导出的 CSV。');
+    const t=src.read(0);t.origin=file.name;tables.push(t)
+   }
+  }
+  const {items,dups,schema}=meetingBundle(tables);
+  const pending=items.filter(x=>x.r[5]&&!x.r[9]),late=items.filter(x=>x.r[8]&&x.r[8]<today());
+  out.append(metric(['收到的文件',tables.length],['课题名称',unique(items.map(x=>x.r[0])).length],['待决定',pending.length],['截止日已过，待核对',late.length]));
+  if(dups.length)report(out,api,'内容相同的行 · 已保留，请核对版本',[['当前行','首次出现','课题'],...dups],'duplicate-weekly');
+  const pendingTable=[['课题','问题','选项','依据','负责人','源文件','源行'],...pending.map(({r,source,line})=>[r[0],r[5],r[4],r[2],r[7],source,line])];
+  report(out,api,'待导师决定',pendingTable,'mentor-pending');
+  printNote(out,api,'组会议程　'+today(),['需要决定',...list(pending.map(({r})=>r[0]+'　'+r[5]+'　方案　'+(r[4]||'待补')+'　'+r[7])),'','核对进度',...list(late.map(({r})=>r[0]+'　'+r[6]+'　'+r[7]+'　'+r[8]))],'agenda');
+  report(out,api,'进展与行动项 · 按截止日期',[['课题','关键发现','证据','下一步','负责人','截止','已记录决定','源文件','源行'],...[...items].sort((a,b)=>(a.r[8]||'9999').localeCompare(b.r[8]||'9999')).map(({r,source,line})=>[r[0],r[1],r[2],r[6],r[7],r[8],r[9],source,line])],'mentor-actions');
+  out.append(node('h3','','逐份记录决定与回传'),hint('展开来源填写本次决定。上方为收到时的摘要，下方每次只导出一份含批注的进度表。分享前请核对接收人。'));
+  const bins=groupBy(items,x=>x.i);
+  for(const [i,entries] of bins){
+   const part=node('details','tl-sub',node('summary','',entries[0].source+' · '+entries.length+' 项'));
+   const updated=entries.map(x=>[...x.r]);
+   let rendered=false;
+   part.addEventListener('toggle',()=>{
+    if(!part.open||rendered)return;rendered=true;
+    entries.forEach(({r,line},n)=>{
+     const el=node('textarea');el.rows=2;el.value=r[9];el.placeholder='可填写本次决定';
+     el.oninput=()=>{updated[n][9]=trim(el.value)};
+     part.append(field('第 '+line+' 行　'+r[0]+' · '+(r[7]||'未分工')+'　'+(r[5]||r[6]),el))
+    });
+    part.append(api.download('下载本份反馈表','weekly-feedback-'+(i+1)+'.csv',()=>csv([schema,...updated]),'text/csv;charset=utf-8'))
+   });
+   out.append(part)
+  }
+ });
+ s.bar.append(action('查看汇总示例',()=>{files.el.value='';state.textContent='模拟汇总 · 两份文件';api.demo=true;go.click()}),
+ action('清空汇总',()=>{files.el.value='';state.textContent='尚未选择文件';api.demo=false;s.invalidate()}))
 }

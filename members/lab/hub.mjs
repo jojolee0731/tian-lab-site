@@ -1,11 +1,11 @@
-import {node,box,action,input,field,hint,notice} from './ui.mjs';
-import {quantPage} from './graph.mjs';
-import {solutionPage,randomPage,designPage,platePage} from './bench.mjs';
-import {microscopyPage,panelsPage} from './images.mjs';
-import {spectraPage,bbbPage,pairPage} from './special.mjs';
-import {literaturePage} from './literature.mjs';
-import {recordPage} from './records.mjs';
-import {calendarPage} from './calendar.mjs';
+import {node,box,action,input,field,hint,notice} from './ui.mjs?v=2';
+import {quantPage} from './graph.mjs?v=2';
+import {solutionPage,randomPage,designPage,platePage} from './bench.mjs?v=2';
+import {microscopyPage,panelsPage} from './images.mjs?v=2';
+import {spectraPage,bbbPage,pairPage} from './special.mjs?v=2';
+import {literaturePage} from './literature.mjs?v=2';
+import {recordPage,mentorPage} from './records.mjs?v=2';
+import {calendarPage} from './calendar.mjs?v=2';
 
 const quant=id=>(p,a)=>quantPage(p,a,id);
 const record=id=>(p,a)=>recordPage(p,a,id);
@@ -33,11 +33,12 @@ const tools=[
 ];
 function link(id,...parts){const a=node('a','tl-link',...parts);a.href=id==='atlas'?'#resources':('#tools'+(id?'/'+id:''));return a}
 export const directory=tools.map(([id,cat,title])=>({id,cat,title}));
-function home(p){
+function home(p,api){
  const h=box('tl-home-head'),title=box('tl-title',node('div','tl-kicker','TIAN LAB   /   '+tools.length+' 项工具'),node('h1','','科研工具箱'),hint('按任务选择工具。表格、原图与计算结果默认留在本机。'));
  const search=input('search','','找工具，例如“配对”或“光谱”');
  search.setAttribute('aria-label','搜索科研工具');
  h.append(title,field('搜索工具',search,'tl-search'));p.append(h);
+ if(api.admin)p.append(box('tl-split tl-mentor',node('div','',node('h2','','导师视图'),hint('合并成员交来的周报，整理待决问题，分别回传会议决定。')),link('mentor','汇总组会进展 →')));
  const tabs=node('nav','tl-cats'),list=box('tl-list'),stat=hint('');
  stat.setAttribute('aria-live','polite');tabs.setAttribute('aria-label','工具分类');
  let chosen=0;
@@ -62,8 +63,11 @@ function home(p){
 export function paint(p,api,id){
  if(!api.current())return;
  p.replaceChildren();p.dataset.route=id;
- const item=tools.find(t=>t[0]===id);
- if(!item)return home(p);
+ const item=id==='mentor'&&api.admin?['mentor',5,'导师视图','汇总周报、列出待决问题并按来源反馈。',mentorPage]:tools.find(t=>t[0]===id);
+ if(!item){
+  if(id==='mentor')p.append(notice('导师视图限管理员使用。你可以从“组会与待决问题”保存自己的周报。'));
+  return home(p,api)
+ }
  if(id==='atlas'){location.hash='resources';return}
  const [,cat,title,desc,mount]=item;
  const intro=box('tl-title',node('div','tl-kicker',topics[cat]),node('h1','',title),node('p','tl-hint',desc));

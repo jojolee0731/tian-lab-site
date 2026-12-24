@@ -1,11 +1,13 @@
 import {decodeTiff} from '../vendor/local-formats.mjs';
-import {trim,records,number,integer,required,numeric,groupBy,unique,key,requireThat,matchColumn} from './tables.mjs';
-import {box,node,hint,notice,action,report,metric,formShell,form,values,importBox,setupSheet,fileLabel} from './ui.mjs';
+import {trim,records,number,integer,required,numeric,groupBy,unique,key,requireThat,matchColumn} from './tables.mjs?v=2';
+import {box,node,hint,notice,action,report,metric,formShell,form,values,importBox,setupSheet,fileLabel} from './ui.mjs?v=2';
 function omeMeta(raw,page){
  if(!raw||!/<(?:\w+:)?OME\b/.test(raw)||/<!DOCTYPE|<!ENTITY/i.test(raw))return {};
  const doc=new DOMParser().parseFromString(raw,'application/xml');
  const get=(el,k)=>Array.from(el.getElementsByTagNameNS('*',k));
- const px=get(doc,'Pixels')[0];if(!px)return {};
+ const pix=get(doc,'Pixels');
+ const px=pix.length===1?pix[0]:pix.find(el=>get(el,'TiffData').some(d=>d.hasAttribute('IFD')&&+d.getAttribute('IFD')===page&&+d.getAttribute('PlaneCount')===1));
+ if(!px)return {};
  const n=get(px,'TiffData'),d=n.find(t=>+t.getAttribute('IFD')===page&&+t.getAttribute('PlaneCount')===1);
  const planes=get(px,'Plane');
  const plane=d?planes.find(r=>['C','T','Z'].every(k=>+(d.getAttribute('First'+k)||0)===+r.getAttribute('The'+k))):planes.length===1&&page===0?planes[0]:null;
@@ -13,7 +15,7 @@ function omeMeta(raw,page){
  const val=(el,k,mult)=>{
   if(!el?.hasAttribute(k))return '';
   const unit=el.getAttribute(k+'Unit'),x=+el.getAttribute(k);
-  if(!Number.isFinite(x))return '';
+  if(!Number.isFinite(x)||x<=0)return '';
   return !unit?x*mult.default:Object.hasOwn(mult,unit)?x*mult[unit]:''
  };
  const um={default:1,'µm':1,'μm':1,um:1,nm:.001,mm:1000,m:1e6};
@@ -44,10 +46,15 @@ export function microscopyPage(p,api){
  const opt=box('tl-grid');s.head.append(opt);
  const cfg=form(opt,[['route','数据来源',[['pixels','TIFF / OME-TIFF'],['meta','元数据表']]],['index','每个文件读取页码（从 1 起）','number','1'],['clip','数字饱和阈值','number','','默认按有效位深或存储位深']]);
  const files=fileLabel('选择 TIFF，可多选','.tif,.tiff',true),msg=hint('单文件 ≤ 64 MB，最多 40 个。多层图像仅核对指定页。');
- const pixel=box('tl-actions',files.label,msg),tab=box('');s.head.append(pixel,tab);
+ const pixel=box('tl-actions',files.label,msg),tab=box('');
+ const identity=node('details','tl-sub',node('summary','','按文件名关联组别与通道（可选）'));
+ let linked=false;
+ identity.append(hint('对应表必填 File、Group。灰度图可填 Channel，同名文件请先整理。原始通道和用户标记分别保留。'));
+ const mapping=importBox(identity,api,{title:'文件对应表',onChange:t=>{linked=!!t;s.invalidate()}});
+ s.head.append(pixel,identity,tab);
  files.el.onchange=()=>{msg.textContent='已选 '+files.el.files.length+' 个文件';api.demo=false};
  const meta=importBox(tab,api,{title:'采集参数表',example:'File,Group,Channel,Width,Height,Bits,Pixel_um,Exposure_ms,Saturated_pct\nA.tif,A,Ch1,1024,1024,16,0.31,60,0\nB.tif,B,Ch1,1024,1024,16,0.31,85,0.28',onChange:s.invalidate});
- function change(){const read=cfg.route.value==='pixels';tab.hidden=read;pixel.hidden=!read;cfg.index.parentElement.hidden=cfg.clip.parentElement.hidden=!read;api.demo=false;s.invalidate()}
+ function change(){const read=cfg.route.value==='pixels';tab.hidden=read;pixel.hidden=identity.hidden=!read;cfg.index.parentElement.hidden=cfg.clip.parentElement.hidden=!read;api.demo=false;s.invalidate()}
  cfg.route.onchange=change;change();
  const go=s.run('核对采集参数',async(out,fresh)=>{
   const v=values(cfg),rows=[],warnings=[];
@@ -55,9 +62,26 @@ export function microscopyPage(p,api){
    const list=Array.from(files.el.files);
    requireThat(list.length>=1&&list.length<=40,'请选择 1–40 张 TIFF。');
    const page=integer(v.index,'页码',1,5000);
+   const ids=new Map;
+   if(linked){
+    requireThat(unique(list.map(f=>f.name)).length===list.length,'文件名重复，不能唯一匹配对应表。');
+    for(const r of records(mapping.get(),{file:'File|文件名|文件',group:'Group|组别','channel?':'Channel|通道'})){
+     required(r.file,'对应表第 '+r.line+' 行文件名');required(r.group,'对应表第 '+r.line+' 行组别');
+     requireThat(!ids.has(r.file),'对应表文件名重复，无法唯一匹配。');ids.set(r.file,r);
+     if(!list.some(f=>f.name===r.file))warnings.push([r.file,r.channel,'对应表列出但未选中该文件'])
+    }
+   }
    for(const f of list){
     if(!fresh())return;
-    try{for(const m of measureTiff(await f.arrayBuffer(),page-1,v.clip||null))rows.push({...m,file:f.name,group:'',index:page})}
+    try{requireThat(f.size>0&&f.size<=64*1024*1024,'文件为空或超过 64 MB。');const data=measureTiff(await f.arrayBuffer(),page-1,v.clip||null);
+     const id=ids.get(f.name);
+     if(linked&&!id)warnings.push([f.name,'','对应表缺少该文件，组别留空']);
+     if(data.length!==1&&id?.channel)warnings.push([f.name,'','RGB 多通道保留原始通道，未套用单通道标记']);
+     for(const m of data){
+      const label=data.length===1&&id?.channel?id.channel:m.channel;
+      if(label!==m.channel&&m.channel!=='Gray')warnings.push([f.name,m.channel,'指定的通道名称与文件中不同，请核对']);
+      rows.push({...m,file:f.name,channel:label,rawChannel:m.channel,group:id?.group||'',index:page})
+     }}
     catch(e){warnings.push([f.name,'读取失败',/[\u4e00-\u9fff]/.test(e.message)?e.message:'页码、位深或压缩格式不受支持，请改用元数据表。'])}
    }
   }else{
@@ -71,10 +95,10 @@ export function microscopyPage(p,api){
     rows.push(e)
    }
   }
-  const results=[['文件','组别','页码','通道','宽 px','高 px','位深','X µm/px','Y µm/px','曝光 ms','最小值','最大值','阈值','饱和 %']];
+  const results=[['文件','组别','页码','通道','宽 px','高 px','位深','X µm/px','Y µm/px','曝光 ms','最小值','最大值','阈值','饱和 %','原通道']];
   for(const r of rows){
-   results.push([r.file,r.group,r.index,r.channel,r.width,r.height,r.bits,r.x,r.y,r.exp,r.min,r.max,r.clip,r.sat]);
-   const missing=['file','channel','x','y','exp','width','height','bits','sat'].filter(k=>r[k]===''||r[k]==null);
+   results.push([r.file,r.group,r.index,r.channel,r.width,r.height,r.bits,r.x,r.y,r.exp,r.min,r.max,r.clip,r.sat,r.rawChannel||r.channel]);
+   const missing=['file','group','channel','x','y','exp','width','height','bits','sat'].filter(k=>r[k]===''||r[k]==null);
    if(missing.length)warnings.push([r.file,r.channel,'待补参数 '+missing.join('、')]);
    if(r.sat>0)warnings.push([r.file,r.channel,'存在达到数字上限的像素，请核对原始动态范围。'])
   }

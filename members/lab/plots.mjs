@@ -1,4 +1,4 @@
-import {unique,fmt,groupBy,requireThat,regression} from './tables.mjs';
+import {unique,fmt,groupBy,requireThat,regression} from './tables.mjs?v=2';
 const NS='http://www.w3.org/2000/svg', ink='#202222', PT=72/25.4;
 export const palettes={
  study:['#287CA3','#BB493D','#198674','#7962A1','#C98B2E','#526B85','#AF5580','#697938'],
@@ -97,6 +97,13 @@ export function drawPlot(a,o={}){
   if(!gap(xa.vals))xa=scaleTicks(xs[0],xs.at(-1),3);
   requireThat(gap(xa.vals),'横坐标刻度过密，请调整单位或选择更宽的图。');
   const X=v=>L+(v-xa.min)/(xa.max-xa.min)*plotW;
+  if(o.integrationBandNm?.every(v=>v!=null)){
+   const [lo,hi]=o.integrationBandNm.map(Number);
+   requireThat(lo>=xs[0]&&hi<=xs.at(-1)&&lo<hi,'标记波段需在实测范围内。');
+   const band=vector(data,'g',{id:'collection-band','aria-label':lo+'–'+hi+' nm'});
+   vector(band,'rect',{x:X(lo),width:X(hi)-X(lo),y:T,height:plotH,fill:'#8f9fa8','fill-opacity':.13});
+   for(const edge of [lo,hi])line(band,X(edge),T,X(edge),B,'#808e93',.46).setAttribute('stroke-dasharray','2.4 2.4')
+  }
   for(const v of xa.vals){const u=X(v);line(axis,u,B,u,B+2.6);label(names,u,B+10.1,tick(v),6.4,'middle',u+measure(tick(v))*.5>W-1?{'text-anchor':'end'}:{})}
   for(const [u,y,s,i] of leg){
    if(kind==='line')line(names,u,y-2,u+11,y-2,col[i],.94);
