@@ -11,10 +11,9 @@ import shutil
 import subprocess
 from urllib.parse import urlsplit, unquote
 
-from check_site import Document, SITE_PATH
+from check_site import Document, PAGES, SITE_PATH
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ('index', 'research', 'publications', 'people', 'join', 'collaborate', 'news')
 LANGS = ('', 'zh/', 'es/')
 IMAGE = re.compile(r'assets/images/member-projects/(member-\d{2,})/[0-9a-f-]{36}\.(jpg|png|webp)')
 

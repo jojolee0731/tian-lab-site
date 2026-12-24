@@ -87,6 +87,11 @@ html.menu-open{overflow:hidden}
 #site-nav .language-nav a[aria-current]{color:var(--ink)}
 #site-nav .language-nav a::after{height:1px}
 [data-lang="zh"] #site-nav .language-nav a{font-size:.78rem;letter-spacing:.02em}
+/* The six-item navigation leaves space for the longer English and Spanish mastheads. */
+@media (min-width:1240px){
+  :is([data-lang="en"],[data-lang="es"]) #site-nav nav:first-child{gap:20px}
+  :is([data-lang="en"],[data-lang="es"]) #site-nav nav:first-child a{letter-spacing:.15em}
+}
 @media (max-width:1379px){.issue-tag{display:none}}
 body[data-page="index"] .issue-tag{display:none}
 @media (min-width:950px) and (max-width:1239px){
@@ -102,6 +107,12 @@ body[data-page="index"] .issue-tag{display:none}
 [data-lang="zh"] .menu-button{font-size:.84rem}
 .menu-button span{position:relative;display:block;width:24px;height:9px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transition:height .25s var(--ease)}
 .menu-button[aria-expanded="true"] span{height:1.5px;border-bottom:0;border-color:var(--red)}
+@media (max-width:360px){
+  .header-inner{gap:10px}
+  .brand{gap:9px}
+  .brand-name{font-size:1.15rem;letter-spacing:.13em}
+  .menu-button{white-space:nowrap;gap:.6em;letter-spacing:.12em}
+}
 @media (max-width:949px){
   .brand-name small{display:none}
   #site-nav{flex-direction:column;align-items:flex-start;gap:8px;margin-left:0;padding:10px var(--pad) 16px}
@@ -404,6 +415,30 @@ figure.observed figcaption .exhibit-source{font:400 .74rem/1.5 var(--mono);lette
   .news-short article{padding:1.5rem 0;border-right:0;border-bottom:1px solid var(--rule)}
   .news-archive article{grid-template-columns:1fr}
   .news-archive .date{flex-direction:row;align-items:baseline}
+}
+
+/* ---------- alumni: paired portraits and profiles ---------- */
+.alumni-page .eyebrow{color:var(--accent);margin-bottom:1rem}
+.alumni-page .section-top>.text-link{top:clamp(18px,2.4vw,30px)}
+.alumni-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,5vw,76px)}
+.alumni-entry{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:start;gap:clamp(20px,2.3vw,36px);padding-top:clamp(20px,2vw,28px);border-top:1px solid var(--rule);scroll-margin-top:calc(var(--header-h) + 24px)}
+.alumni-entry:target .portrait{outline:2px solid var(--pop);outline-offset:4px}
+.alumni-data{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;overflow-wrap:anywhere}
+.alumni-entry .alumni-data h2{font-size:clamp(1.8rem,2.85vw,2.9rem);line-height:1.15;letter-spacing:.015em}
+.alumni-data .member-role{font-size:.86rem;text-transform:none;letter-spacing:.04em}
+.alumni-data .member-focus{color:var(--fg);line-height:1.55}
+.alumni-joined{margin:1rem 0 0;font-size:.83rem;line-height:1.4;color:var(--muted)}
+.alumni-joined span{font:400 .8rem/1.4 var(--mono);white-space:nowrap}
+.alumni-data .text-link{margin-top:auto;padding:1.25rem 0 .4rem}
+@media(max-width:900px){
+  .alumni-grid{grid-template-columns:1fr;gap:36px}
+  .alumni-entry{grid-template-columns:min(38%,214px) minmax(0,1fr);gap:clamp(16px,5vw,40px)}
+  .alumni-entry .alumni-data h2{font-size:clamp(1.55rem,5vw,2.4rem)}
+}
+@media(max-width:540px){
+  .alumni-grid{gap:24px}
+  .alumni-data .member-role,.alumni-data .member-focus,.alumni-joined{margin-top:.5rem}
+  .alumni-data .text-link{padding-top:.82rem}
 }
 
 /* ---------- people: the contributors ---------- */

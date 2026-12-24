@@ -1,5 +1,5 @@
 {
-  "checked": "2026-09-20",
+  "checked": "2026-12-24",
   "pi": {
     "name": "Xiaohe Tian, PhD",
     "image": "./assets/images/people/xiaohe-tian-pi-20260920.png",
@@ -509,6 +509,7 @@
     {
       "id": "member-16",
       "name": "刘懿炜",
+      "status": "alumni",
       "group": "student",
       "role": {
         "en": "Undergraduate student",
@@ -672,6 +673,7 @@
     {
       "id": "member-24",
       "name": "胡磊",
+      "status": "alumni",
       "group": "student",
       "role": {
         "en": "Doctoral student",

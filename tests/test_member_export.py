@@ -125,6 +125,8 @@ class ExportTests(unittest.TestCase):
     def test_commit_scope_excludes_configuration_drafts_and_other_member_assets(self):
         allowed = guard.allowed_commit_paths(self.root, ['data/member-profiles.json', PUBLIC])
         self.assertIn('zh/person-member-15.html', allowed)
+        for prefix in ('', 'es/', 'zh/'):
+            self.assertIn(prefix + 'alumni.html', allowed)
         for path in ('members/config.json', 'data/site.json', 'supabase/config.toml', '.env', 'data/drafts.json'):
             self.assertNotIn(path, allowed)
             with self.assertRaises(ValueError): guard.allowed_commit_paths(self.root, ['data/member-profiles.json', path])
@@ -162,6 +164,21 @@ class ExportTests(unittest.TestCase):
         for flag in ('true', 1, None, {'password': 'private'}):
             config('sb_publishable_example', reviewNotificationsEnabled=flag)
             with self.assertRaises(ValueError): guard.validate_public_config(path)
+
+    def test_directory_moves_preserve_profiles_and_match_decisions(self):
+        former = {'id': MEMBER, 'name': 'Former student', 'status': 'alumni'}
+        decision = {'id': MEMBER, 'name': 'Former student', 'reason': 'Approved move'}
+        def issues(people, entries):
+            errors = []
+            check_site.check_alumni(people, {'alumniPeople': entries}, errors.append)
+            return errors
+        self.assertEqual(issues([former, {'id': 'member-16', 'name': 'Current'}], [decision]), [])
+        self.assertTrue(issues([former], []))
+        self.assertTrue(issues([], [decision]))
+        self.assertTrue(issues([dict(former, name='Other')], [decision]))
+        self.assertTrue(issues([dict(former, status='typo')], []))
+        self.assertTrue(issues([former], [decision, decision]))
+        self.assertTrue(issues([former], [dict(decision, reason='')]))
 
     def test_exact_person_and_publication_decisions_preserve_everything_else(self):
         baseline = {'people': [{'name': 'Original member'}], 'publications': [{'doi': '10.1000/original'}]}

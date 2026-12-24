@@ -84,10 +84,22 @@
   document.querySelectorAll('.language-nav a').forEach(link => {
     link.addEventListener('click', () => { link.hash = location.hash; });
   });
+  // Keep links to individual people working after their cards move to Alumni.
+  const alumniLink = document.querySelector('a[data-alumni]');
+  if (alumniLink) {
+    const former = new Set(alumniLink.dataset.alumni.split(' '));
+    const followFormerMember = () => {
+      const match = /^#person-(member-\d+)$/.exec(location.hash);
+      if (match && former.has(match[1])) location.replace(alumniLink.href + location.hash);
+    };
+    followFormerMember();
+    window.addEventListener('hashchange', followFormerMember);
+  }
+
   // Preserve old single-page bookmarks while giving every section its own URL.
   const legacy = {research:'research.html', publications:'publications.html',
     'recent-publications':'publications.html', covers:'publications.html#covers',
-    people:'people.html', 'pi-profile':'people.html#pi', 'admin-contact':'people.html#admin',
+    people:'people.html', alumni:'alumni.html', 'pi-profile':'people.html#pi', 'admin-contact':'people.html#admin',
     'recent-publications-title':'publications.html', 'recent-publication-list':'publications.html',
     join:'join.html', contact:'collaborate.html', collaboration:'collaborate.html'};
   if (document.body.dataset.page === 'index' && Object.hasOwn(legacy, location.hash.slice(1))) {

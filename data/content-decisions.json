@@ -1,5 +1,17 @@
 {
-  "checked": "2026-09-20",
+  "checked": "2026-12-24",
+  "alumniPeople": [
+    {
+      "id": "member-16",
+      "name": "刘懿炜",
+      "reason": "Moved from the current team to Alumni at the PI's request. The original profile and role are retained."
+    },
+    {
+      "id": "member-24",
+      "name": "胡磊",
+      "reason": "Moved from the current team to Alumni at the PI's request. The original profile and role are retained."
+    }
+  ],
   "removedPeople": [
     {
       "id": "member-29",

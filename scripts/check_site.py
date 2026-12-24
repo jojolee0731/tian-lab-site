@@ -25,7 +25,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 
-PAGES = ("index", "research", "publications", "people", "join", "collaborate", "news")
+PAGES = ("index", "research", "publications", "people", "alumni", "join", "collaborate", "news")
 LANGUAGES = {"": "en", "zh": "zh-CN", "es": "es"}
 SITE_URL = "https://jojolee0731.github.io/tian-lab-site/"
 SITE_PATH = "/tian-lab-site/"
@@ -239,6 +239,29 @@ def approved_people_additions(decisions, original_people, fail):
     return added
 
 
+def check_alumni(people, decisions, fail):
+    """A directory move preserves the profile and requires a matching recorded decision."""
+    entries = decisions.get("alumniPeople", [])
+    if not isinstance(entries, list):
+        fail("data/content-decisions.json: alumniPeople must be a list")
+        return
+    expected = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(key), str) and entry[key].strip()
+                                                  for key in ("id", "name", "reason")):
+            fail("data/content-decisions.json: each alumni decision needs an id, name and reason")
+            continue
+        if entry["id"] in expected:
+            fail(f"data/content-decisions.json: duplicate alumni decision for {entry['id']}")
+        expected[entry["id"]] = entry["name"]
+    for person in people:
+        if person.get("status", "current") not in ("current", "alumni"):
+            fail(f"data/people.json: unknown member status for {person.get('id')}")
+    actual = {p.get("id"): person_name(p) for p in people if p.get("status") == "alumni"}
+    if actual != expected:
+        fail("data/people.json: alumni IDs and names must match content-decisions.json")
+
+
 def check_preservation(baseline, datasets, decisions, selection, fail):
     """Require baseline content minus named removals plus the exact DOI allowlist."""
     old_papers = baseline.get("publications", []) + baseline.get("recentPublications", [])
@@ -264,9 +287,10 @@ def check_preservation(baseline, datasets, decisions, selection, fail):
 
     if "people" in datasets:
         new_people = datasets["people"]
+        check_alumni(new_people, decisions, fail)
         expected_count = len(expected_people) + len(added_people)
         if expected_count != len(new_people):
-            fail(f"data/people.json: expected {expected_count} current members after {len(removed_ids)} approved removal(s) and {len(added_people)} approved addition(s), found {len(new_people)}")
+            fail(f"data/people.json: expected {expected_count} member profiles after {len(removed_ids)} approved removal(s) and {len(added_people)} approved addition(s), found {len(new_people)}")
         expected_identities = Counter(person_identity(p) for p in expected_people)
         new_identities = Counter(person_identity(p) for p in new_people if p.get('id') not in added_people)
         for person in new_people:
@@ -332,7 +356,7 @@ def main():
                 return None
         return documents[path]
 
-    # Member pages follow stable current-roster IDs, not a fixed page-count limit.
+    # Member pages follow stable IDs for current and former members, not a fixed page-count limit.
     roster_data = read_json(root / "data/people.json")
     member_pages = []
     if roster_data is not None:
@@ -401,7 +425,7 @@ def main():
             target = target / "index.html"
         return target, unquote(parsed.fragment)
 
-    # Validate source references throughout core and current member pages.
+    # Validate source references throughout core and individual profile pages.
     for document in list(expected_documents.values()):
         for node in document.nodes:
             refs = [(attr, node.attrs[attr]) for attr in ("href", "src", "poster") if attr in node.attrs]
@@ -455,16 +479,33 @@ def main():
             if identity and count > 1:
                 fail(f"{relative(path)}: duplicate record id {identity!r}")
         anchor_prefix = "paper-" if category == "publications" else "person-"
+        sections = {category: identifiers}
+        if category == "people":
+            sections = {"people": [], "alumni": []}
+            for record, identity in zip(records, identifiers):
+                directory = "alumni" if record.get("status") == "alumni" else "people"
+                sections[directory].append(identity)
         for prefix in LANGUAGES:
-            document = expected_documents.get((prefix, category))
-            if document is None:
-                continue
-            expected = {anchor_prefix + identity for identity in identifiers if identity}
-            actual = {identity for identity in document.ids if identity.startswith(anchor_prefix)}
-            for missing in sorted(expected - actual):
-                fail(f"{relative(document.path)}: record not available in generated HTML: {missing}")
-            for extra in sorted(actual - expected):
-                fail(f"{relative(document.path)}: displayed record absent from catalog: {extra}")
+            for section, ids in sections.items():
+                document = expected_documents.get((prefix, section))
+                if document is None:
+                    continue
+                expected = {anchor_prefix + identity for identity in ids if identity}
+                actual = {identity for identity in document.ids if identity.startswith(anchor_prefix)}
+                for missing in sorted(expected - actual):
+                    fail(f"{relative(document.path)}: record not available in generated HTML: {missing}")
+                for extra in sorted(actual - expected):
+                    fail(f"{relative(document.path)}: unexpected record in this directory: {extra}")
+                if category != "people":
+                    continue
+                for anchor in sorted(expected):
+                    profile = expected_documents.get((prefix, anchor))
+                    if profile is None:
+                        continue
+                    back = [a.attrs.get("href") for a in profile.by_tag("a")
+                            if "profile-back" in a.attrs.get("class", "").split()]
+                    if back != [f"{section}.html#{anchor}"]:
+                        fail(f"{relative(profile.path)}: incorrect return link for {section}")
 
     preserved_papers = approved_papers = removed_people = 0
     if isinstance(baseline, dict):
@@ -478,8 +519,9 @@ def main():
             print(f"  - {error}")
         return 1
     paper_count = len(datasets.get("publications", []))
-    member_count = len(datasets.get("people", []))
-    print(f"PASS: {len(expected_documents)} pages, {local_reference_count} local references, {paper_count} publications ({preserved_papers} preserved + {approved_papers} approved additions), {member_count} current members ({removed_people} approved removals) across three languages.")
+    alumni_count = sum(p.get("status") == "alumni" for p in datasets.get("people", []))
+    member_count = len(datasets.get("people", [])) - alumni_count
+    print(f"PASS: {len(expected_documents)} pages, {local_reference_count} local references, {paper_count} publications ({preserved_papers} preserved + {approved_papers} approved additions), {member_count} current members, {alumni_count} alumni (approved removals: {removed_people}) across three languages.")
     print("Checked: local files/fragments, record anchors, unique IDs, page language, h1/main, button labels, image alt, ARIA references, viewport and canonical URLs.")
     print("Not covered: visual layout, keyboard behavior, external HTTP availability, scientific claim verification, or whether an image depicts an authentic event.")
     return 0

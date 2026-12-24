@@ -14,13 +14,17 @@ from member_profile import load_profiles
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://jojolee0731.github.io/tian-lab-site/'
 LANGS=('en','zh','es')
-PAGES=('index','research','publications','people','join','collaborate','news')
+PAGES=('index','research','publications','people','alumni','join','collaborate','news')
 def tri(en,zh,es): return dict(zip(LANGS,(en,zh,es)))
 def t(value,lang): return value.get(lang,value.get('en','')) if isinstance(value,dict) else str(value or '')
 def e(value): return escape(str(value),quote=True)
 def read(name): return json.loads((ROOT/'data'/name).read_text())
 source=read('site.json')
 UI={
+'alumni':tri('Alumni','往届成员','Alumni'), 'alumnititle':tri('Alumni','往届成员','Antiguos miembros'),
+'currentteam':tri('Current team','现任成员','Equipo actual'), 'backalumni':tri('Back to alumni','返回往届成员','Volver a antiguos miembros'),
+'formerrole':tri('Former role','在组期间','En el grupo'), 'formeraffiliation':tri('Affiliation at the time','在组时所在单位','Afiliación durante la estancia'),
+'alumnidescription':tri('Meet former members of Tian Lab and explore their research interests.','了解 Tian Lab 往届成员及其在组期间的研究方向。','Conoce a los antiguos miembros de Tian Lab y sus líneas de investigación.'),
 'research':tri('Research','研究方向','Investigación'), 'publications':tri('Publications','研究成果','Publicaciones'), 'people':tri('People','团队成员','Equipo'), 'join':tri('Join','加入我们','Únete'), 'collaborate':tri('Collaborate','学术合作','Colaborar'), 'news':tri('News archive','新闻归档','Noticias'),
 'index':tri('Brain barriers, molecular tools & imaging','脑屏障、分子工具与成像','Barreras cerebrales, herramientas moleculares e imagen'),
 'skip':tri('Skip to content','跳至正文','Saltar al contenido'), 'menu':tri('Menu','导航菜单','Menú'), 'navigation':tri('Main navigation','主导航','Navegación principal'), 'languages':tri('Language','语言','Idioma'),
@@ -244,6 +248,9 @@ class Site:
   self.pmap={p['id']:p for p in self.pubs['items']}
   self.profiles=load_profiles(ROOT,self.people['items'])
   self.membermap={p['id']:p for p in self.people['items']}
+  # Keep stable IDs for profile URLs and publication links, independently of directory placement.
+  self.current_members=[p for p in self.people['items'] if p.get('status','current')=='current']
+  self.alumni_members=[p for p in self.people['items'] if p.get('status')=='alumni']
   self.count=0
   # The masthead numbers are read from the record: one issue number per paper, one volume per year since the first.
   years=[int(p['year']) for p in self.pubs['items'] if str(p.get('year','')).isdigit()] or [0]
@@ -350,15 +357,17 @@ class Site:
   return '' if own==('zh-CN' if self.lang=='zh' else self.lang) else f' lang="{own}"'
  def person_page(self,member_id):
   p=self.membermap[member_id];record=self.profiles.get(member_id,{})
+  former=p.get('status')=='alumni'
+  directory='alumni' if former else 'people'
   content=record.get('content',{});name=p['name'] if self.lang=='zh' else p.get('nameEn',p['name'])
   role=self.contact['admin']['role'] if p['group']=='admin' and self.contact.get('admin',{}).get('memberId')==member_id else p['role']
   avatar=content.get('avatar_path') or p['image'];email=content.get('public_email') or p.get('email','')
-  h='<section class="band paper profile-top"><div class="wrap"><a class="profile-back" href="people.html#person-'+e(member_id)+'">← '+self.u('backpeople')+'</a><div class="profile-hero"><div class="portrait profile-portrait-frame">'+self.img(avatar,name,'profile-portrait',True)+'</div><div class="profile-hero-copy"><p class="eyebrow"><span>'+self.u('profile')+'</span></p><h1 lang="'+('zh-CN' if name==p['name'] and not name.isascii() else 'en')+'">'+e(name)+'</h1>'
+  h='<section class="band paper profile-top"><div class="wrap"><a class="profile-back" href="'+directory+'.html#person-'+e(member_id)+'">← '+self.u('backalumni' if former else 'backpeople')+'</a><div class="profile-hero"><div class="portrait profile-portrait-frame">'+self.img(avatar,name,'profile-portrait',True)+'</div><div class="profile-hero-copy"><p class="eyebrow"><span>'+self.u('alumni' if former else 'profile')+'</span></p><h1 lang="'+('zh-CN' if name==p['name'] and not name.isascii() else 'en')+'">'+e(name)+'</h1>'
   if self.lang!='zh' and name!=p['name']:h+='<p class="profile-native-name" lang="zh-CN">'+e(p['name'])+'</p>'
-  h+='<p class="member-role">'+self.tx(role)+'</p>'
+  h+='<p class="member-role">'+(self.u('formerrole')+' · ' if former else '')+self.tx(role)+'</p>'
   if t(p.get('labNote'),self.lang):h+='<p class="member-role member-lab">'+self.tx(p['labNote'])+'</p>'
   if t(p.get('focus'),self.lang):h+='<p class="profile-focus">'+self.tx(p['focus'])+'</p>'
-  h+='<dl class="profile-identity"><div><dt>'+self.u('affiliation')+'</dt><dd>'+self.tx(p['affiliation'])+'</dd></div>'
+  h+='<dl class="profile-identity"><div><dt>'+self.u('formeraffiliation' if former else 'affiliation')+'</dt><dd>'+self.tx(p['affiliation'])+'</dd></div>'
   if p.get('joined'):h+='<div><dt>'+self.u('joined')+'</dt><dd>'+e(p['joined'])+'</dd></div>'
   if p.get('qualification'):h+='<div><dt>'+self.u('qualification')+'</dt><dd>'+self.tx(p['qualification'])+'</dd></div>'
   if p.get('employment'):h+='<div><dt>'+self.u('employment')+'</dt><dd>'+self.tx(p['employment'])+'</dd></div>'
@@ -484,8 +493,8 @@ class Site:
   add(self.u('fromlab'),'contents-news',self.band(n_html+'</div>','paper','dispatches','news'))
   admin_id=(self.contact.get('admin') or {}).get('memberId')
   ids=['member-15','member-01','member-07']
-  chosen=[p for i in ids for p in self.people['items'] if p['id']==i and p['id']!=admin_id]
-  chosen+=[p for p in self.people['items'] if p not in chosen and p['id']!=admin_id][:max(0,len(ids)-len(chosen))]
+  chosen=[p for i in ids for p in self.current_members if p['id']==i and p['id']!=admin_id]
+  chosen+=[p for p in self.current_members if p not in chosen and p['id']!=admin_id][:max(0,len(ids)-len(chosen))]
   pi=self.people['pi'];pi_name='田肖和' if self.lang=='zh' else 'Xiaohe Tian'
   lead='<div class="lead-spread lead-mini"><article class="pi-card"><div class="pi-portrait portrait">'+self.img(pi['image'],pi_name)+'</div><div class="pi-copy"><p class="eyebrow"><span>'+self.u('pi')+'</span></p><h3>'+e(pi_name)+'</h3><p class="member-role">'+self.pi_credentials()+'</p><p class="lead-links">'+self.link('people',self.u('profile'),'quiet-link profile-member-link','#pi')+self.email(cls='quiet-link')+'</p></div></article>'+self.admin_card(3,False)+'</div>'
   add(self.u('people'),'contents-people',self.band('<div class="section-top">'+self.heading(self.tx(tri('A team across disciplines.','一支跨学科的研究团队。','Un equipo entre disciplinas.')),self.tx(tri('Meet the people working across molecular design, imaging, and brain disease research.','认识参与分子设计、成像与脑疾病研究的团队成员。','Conoce a las personas que trabajan en diseño molecular, imagen y enfermedades cerebrales.')),self.u('people'),2,'contents-people')+self.link('people',self.u('allpeople'))+'</div>'+lead+'<div class="people-preview">'+''.join(self.member(p,True) for p in chosen)+'</div>','plate','team','people'))
@@ -532,13 +541,30 @@ class Site:
   pi=self.people['pi']
   h='<section class="band paper intro intro-people"><div class="wrap">'+self.heading(self.u('people'),self.tx(tri('Researchers from different disciplines working together on brain barriers, molecular tools, and disease imaging.','不同学科背景的研究者，共同推进脑屏障、分子工具与疾病成像研究。','Investigadores de distintas disciplinas que trabajan juntos en barreras cerebrales, herramientas moleculares e imagen de la enfermedad.')))
   h+='<div class="lead-spread"><article class="pi-card" id="pi"><div class="pi-portrait portrait">'+self.img(pi['image'],pi.get('imageAlt',pi['name']))+'</div><div class="pi-copy"><p class="eyebrow"><span>'+self.u('pi')+'</span></p><h2>'+self.tx(tri('Xiaohe Tian, PhD','田肖和 博士','Xiaohe Tian, PhD'))+'</h2><p class="member-role">'+self.pi_credentials()+'</p><p id="pi-about">'+self.tx(pi['bio'])+'</p><div class="link-list">'+''.join(f'<a href="{e(l["url"])}">{self.tx(l["label"])} ↗</a>' for l in pi['links'])+'</div><dl class="pi-facts">'+''.join('<div><dt>'+self.tx(f['label'])+'</dt><dd>'+self.tx(f['value'])+'</dd></div>' for f in pi.get('facts',[])[:2])+'</dl><details class="pi-credentials"><summary>'+self.tx(tri('Appointments & recognition','任职与人才计划','Cargos y reconocimientos'))+'</summary><p>'+self.tx(pi['facts'][2]['value'])+'</p></details>'+self.email()+'</div></article>'+self.admin_card()+'</div>'
-  h+='<nav class="section-nav" aria-label="'+self.tx(tri('Team groups','成员分类','Grupos del equipo'))+'">'+''.join(f'<a href="#{g}">{self.u(g)} <span>{sum(p["group"]==g for p in self.people["items"])}</span></a>' for g in ('clinical','postdoc','student','staff','admin') if any(p['group']==g for p in self.people['items']))+'</nav></div></section>'
+  former_ids=' '.join(p['id'] for p in self.alumni_members)
+  alumni_link=f'<a href="alumni.html" data-alumni="{e(former_ids)}">{self.u("alumni")} <span>{len(self.alumni_members)}</span></a>'
+  h+='<nav class="section-nav" aria-label="'+self.tx(tri('Team groups','成员分类','Grupos del equipo'))+'">'+''.join(f'<a href="#{g}">{self.u(g)} <span>{sum(p["group"]==g for p in self.current_members)}</span></a>' for g in ('clinical','postdoc','student','staff','admin') if any(p['group']==g for p in self.current_members))+alumni_link+'</nav></div></section>'
   first=True
   for g in ('clinical','postdoc','student','staff')+(() if self.contact.get('admin') else ('admin',)):
-   if not any(p['group']==g for p in self.people['items']):continue
-   h+=f'<section class="band plate people-section" id="{g}"><div class="wrap"><h2>{self.u(g)} <span class="count">{sum(p["group"]==g for p in self.people["items"]):02d}</span></h2><div class="people-grid">'+''.join(self.member(p) for p in self.people['items'] if p['group']==g)+'</div></div></section>';first=False
+   if not any(p['group']==g for p in self.current_members):continue
+   h+=f'<section class="band plate people-section" id="{g}"><div class="wrap"><h2>{self.u(g)} <span class="count">{sum(p["group"]==g for p in self.current_members):02d}</span></h2><div class="people-grid">'+''.join(self.member(p) for p in self.current_members if p['group']==g)+'</div></div></section>';first=False
   h+='<section class="band paper culture"><div class="wrap"><div>'+self.heading(self.tx(tri('Beyond the bench','科研之外','Más allá del laboratorio')),self.tx(tri('Music is part of Xiaohe Tian’s life outside research. The lab’s original “Nanoneuroscience in Rhythm” identity lives here, alongside the people behind the science.','音乐也是田肖和老师科研之外的生活组成部分。网站原有的“脑科学，有点节奏”留在这里，为严谨的研究介绍补充一点人的温度。','La música forma parte de la vida de Xiaohe Tian fuera de la investigación. La identidad original «Nanoneurociencia con ritmo» se conserva aquí, junto a las personas detrás de la ciencia.')),'',2)+'</div><figure class="exhibit">'+'<div class="exhibit-image">'+self.img('./assets/images/xiaohe-tian-drummer-hero.jpg',tri('Xiaohe Tian playing drums','田肖和演奏架子鼓','Xiaohe Tian tocando la batería'))+'</div></figure></div></section>'
   return h+self.actions()
+ def alumni(self):
+  kicker='Tian Lab' if self.lang=='en' else 'Alumni'
+  h='<div class="section-top">'+self.heading(self.u('alumnititle'),kicker=kicker)+self.link('people',self.u('currentteam'))+'</div>'
+  h+='<div class="alumni-grid">'
+  for i,p in enumerate(self.alumni_members):
+   name=p['name'] if self.lang=='zh' else p.get('nameEn',p['name'])
+   avatar=self.profiles.get(p['id'],{}).get('content',{}).get('avatar_path') or p['image']
+   name_id='alumni-name-'+e(p['id'])
+   h+=f'<article class="alumni-entry" id="person-{e(p["id"])}" aria-labelledby="{name_id}"><div class="portrait">'+self.img(avatar,name,eager=i<2)+'</div>'
+   h+=f'<div class="alumni-data"><h2 id="{name_id}"{self.lang_mark(name)}>{e(name)}</h2>'
+   h+='<p class="member-role">'+self.u('formerrole')+' · '+self.tx(p['role'])+'</p>'
+   if t(p.get('focus'),self.lang):h+='<p class="member-focus">'+self.tx(p['focus'])+'</p>'
+   if p.get('joined'):h+=f'<p class="alumni-joined">{self.u("joined")} <span>{e(p["joined"])}</span></p>'
+   h+=f'<a class="text-link" href="person-{e(p["id"])}.html" aria-label="{self.u("profile")} · {e(name)}">{self.u("profile")}<span aria-hidden="true"> ↗</span></a></div></article>'
+  return self.band(h+'</div>','paper','intro alumni-page')
  def join(self):
   h=self.band(self.heading(self.tx(tri('Bring a question. Find a research fit.','带着问题，寻找适合自己的研究方向。','Trae una pregunta. Encuentra afinidad científica.')),self.tx(tri('Start with our research themes and publications, then tell us which question interests you and how your background connects to it.','先了解研究方向与论文，再告诉我们：你对哪个问题感兴趣，已有经历与它有什么联系。','Conoce nuestras líneas y publicaciones; después cuéntanos qué pregunta te interesa y cómo se relaciona con tu experiencia.')),self.u('join')),'paper','intro intro-narrow')
   g='<div class="join-ways"><h2>'+self.tx(tri('Ways to enquire','可以咨询的方向','Motivos de consulta'))+'</h2>'
@@ -582,12 +608,15 @@ class Site:
   path=('' if self.lang=='en' else self.lang+'/')+('' if page=='index' else page+'.html')
   title=(e(person['name'] if self.lang=='zh' else person.get('nameEn',person['name']))+' — Tian Lab') if person else 'Tian Lab — '+self.u(page)
   description=(t(person['role'],self.lang)+' · '+t(person['affiliation'],self.lang)+' · '+t(person.get('focus'),self.lang)) if person else t(INTRO,self.lang)
+  active=('alumni' if person.get('status')=='alumni' else 'people') if person else page
+  if page=='alumni':description=t(UI['alumnidescription'],self.lang)
+  if person and active=='alumni':description=t(UI['alumni'],self.lang)+' · '+description.rstrip(' ·')
   description=e(description)
   share_image=(self.profiles.get(person_id,{}).get('content',{}).get('avatar_path') or person['image']) if person else 'assets/images/sttt-2025-november-cover.jpg'
   share_image=e(BASE+share_image.removeprefix('./'))
   og_type='profile' if person else 'website'
   langs=''.join(f'<a href="{self.prefix}{"" if l=="en" else l+"/"}{page}.html" lang="{l}" hreflang="{l}"'+(' aria-current="true"' if l==self.lang else '')+f' aria-label="{label}" data-short="{short}"><span class="lang-full">{label}</span></a>' for l,label,short in [('en','English','EN'),('zh','中文','中文'),('es','Español','ES')])
-  nav=''.join('<a href="'+p+'.html"'+(' aria-current="page"' if p==page or (person and p=='people') else '')+'>'+self.u(p)+'</a>' for p in ('research','publications','people','join','collaborate'))
+  nav=''.join('<a href="'+p+'.html"'+(' aria-current="page"' if p==active else '')+'>'+self.u(p)+'</a>' for p in ('research','publications','people','alumni','join','collaborate'))
   head=f'<!doctype html>\n<html lang="{"zh-CN" if self.lang=="zh" else self.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{description}"><link rel="canonical" href="{BASE+path}">'
   for l in LANGS:head+=f'<link rel="alternate" hreflang="{"zh-CN" if l=="zh" else l}" href="{BASE}{"" if l=="en" else l+"/"}{"" if page=="index" else page+".html"}">'
   head+=f'<meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:type" content="{og_type}"><meta property="og:url" content="{BASE+path}"><meta property="og:image" content="{share_image}"><meta name="theme-color" content="#f4f2ed"><meta name="color-scheme" content="light"><link rel="icon" type="image/svg+xml" href="{self.prefix}assets/favicon.svg?v=threshold-20260920">'
