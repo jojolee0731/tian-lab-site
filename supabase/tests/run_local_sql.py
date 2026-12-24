@@ -32,6 +32,23 @@ def main():
         run(psql+['-f',root/'supabase/tests/permissions.sql'])
         run(psql+['-f',root/'supabase/tests/signup_hook.sql'])
         run(psql+['-f',root/'supabase/tests/review_notifications.sql'])
+        run(psql+['-f',root/'supabase/tests/calendar.sql'])
+        run(psql+['-c', """
+            insert into auth.users values('30000000-0000-0000-0000-000000000001','tester@example.test',now());
+            insert into member_portal.accounts(email,role) values('tester@example.test','admin');
+            insert into member_portal.instruments(label,created_by) values('Test slot race','30000000-0000-0000-0000-000000000001');
+        """],stdout=subprocess.DEVNULL)
+        slot_sql = """begin;set local role authenticated;
+            set local request.jwt.claim.sub='30000000-0000-0000-0000-000000000001';
+            select public.lab_calendar('booking',jsonb_build_object('equipment',2,'start',date_trunc('day',now()+interval '4 days'),'end',date_trunc('day',now()+interval '5 days')))->>'changed';
+            select pg_sleep(0.3); commit;"""
+        race=[subprocess.Popen([str(x) for x in psql+['-A','-t','-q','-c',slot_sql]],
+              env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for _ in range(2)]
+        for proc in race:
+            _,err=proc.communicate(timeout=15)
+            if proc.returncode and 'no_overlap' not in err: raise RuntimeError(err[:450])
+        if sum(p.returncode==0 for p in race)!=1:raise AssertionError('Expected exactly one reservation')
+        print('PASS: concurrent calendar reservations returned one winner and one rejection.')
         # Two real database sessions race for one due notification. Keep each
         # transaction open briefly so SKIP LOCKED is exercised, not just leases.
         run(psql+['-c', """

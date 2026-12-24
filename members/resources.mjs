@@ -168,6 +168,7 @@ function compare(parent,m,api) {
   const figure=node('div','lib-canvas'),canvas=node('canvas'),caption=node('p','lib-caption');
   canvas.width=1470;canvas.height=930;canvas.setAttribute('role','img');
   const area=node('p','lib-area');
+  const coverage=node('div','lib-score lib-coverage');
   const score=node('div','lib-score');score.setAttribute('role','status');
   const methods=node('div','lib-methods');
   const explanation=node('p','lib-footnote');
@@ -210,6 +211,8 @@ function compare(parent,m,api) {
     const label=method+'，命中 '+hits+' 个，共选 '+k+' 个。';
     score.replaceChildren(node('span','',method+' · 命中比例'),node('strong','',fraction(hits,k)),
       node('span','lib-ratio',fmt(hits)+' / '+fmt(k)));
+    coverage.replaceChildren(node('span','','近端覆盖比例'),node('b','lib-percentage',fraction(hits,target)),node('span','lib-ratio',fmt(hits)+' / '+fmt(target)));
+    if(typeof link!=='undefined')link.value=buildLink();
     explanation.textContent=fmt(n)+' 个'+m.unit+'中，'+fmt(target)+' 个位于'+m.target+'。当前选择覆盖了其中的 '+fraction(hits,target)+'。';
     stats.forEach((s,i)=>{
       const r=rows[i];r.number.textContent=fmt(s.hits)+' / '+fmt(s.k);
@@ -221,11 +224,53 @@ function compare(parent,m,api) {
   }
   pick.forEach(p=>p.addEventListener('change',redraw));
   figure.append(canvas);left.append(area,figure,legend,caption);
-  right.append(score,explanation,node('h3','','选择方法 · 命中数 / 入选数'),methods);
+  right.append(node('div','lib-twin'),explanation,node('h3','','选择方法 · 命中数 / 入选数'),methods);
+  right.firstElementChild.append(score,coverage);
   layout.append(left,right);panel.append(controls,layout,bottom);
   const context=node('aside','lib-summary');
   context.append(node('h3','','跨切片比较'),node('p','',m.summary));
-  parent.append(panel,context);
+  // The share fragment contains numeric view choices and a revision only, never table contents.
+  const repeat=node('details','lib-detail lib-repeat'),menu=node('div','tl-actions'),info=node('p','hint');
+  repeat.append(node('summary','','保存或恢复本次复查'),node('p','hint','只保存图谱版本、预设筛选条件与方法。其他成员需要用自己的账号登录。'));
+  const getView=()=>({version:1,edition:m.checksum.slice(0,12),choice:[...pick.map(p=>p.selectedIndex),selected]});
+  const buildLink=()=>{
+    const u=new URL('./',location.href),r=getView();u.hash='resources/'+r.edition+'/'+r.choice.join('.');return u.href
+  };
+  const link=node('input','lib-share');link.readOnly=true;link.setAttribute('aria-label','复查直达链接');
+  const load=node('input');load.type='file';load.accept='.json';load.setAttribute('aria-label','导入复查参数');
+  const fill=r=>{
+    if(!r||r.version!==1||r.edition!==m.checksum.slice(0,12)||!Array.isArray(r.choice)||r.choice.length!==4||
+      !r.choice.every((n,i)=>Number.isInteger(n)&&n>=0&&n<(i===3?m.methods.length:pick[i].options.length)))throw Error('参数与当前图谱版本或范围不匹配。');
+    pick.forEach((p,i)=>p.selectedIndex=r.choice[i]);selected=r.choice[3];
+    redraw();info.textContent='已恢复复查条件，并用当前账号重新读取结果。'
+  };
+  load.addEventListener('change',async()=>{
+    const f=load.files?.[0];load.value='';if(!f)return;
+    try{
+      if(f.size>4096)throw Error();
+      const r=JSON.parse(await f.text());if(!api.current())return;
+      fill(r)
+    }catch{info.textContent='读取失败，请检查参数文件与图谱版本。'}
+  });
+  menu.append(action('下载复查参数',()=>void api.save('review-view.json',JSON.stringify(getView()),'application/json')),
+    action('导出复查摘要',()=>{
+      const [a,b,g]=getView().choice,f=m.fields.find(x=>x.a===a&&x.b===b);
+      const {hits,k,target}=summarize(f,g,m.methods.length)[selected];
+      const report=[m.title,m.date,pick.map(p=>p.selectedOptions[0].textContent).join(' / '),m.methods[selected],
+        '命中 '+hits+' / '+k+'  ('+fraction(hits,k)+')','覆盖 '+hits+' / '+target+'  ('+fraction(hits,target)+')',buildLink()];
+      void api.save('review-note.txt','\uFEFF'+report.join('\n'),'text/plain;charset=utf-8')
+    }),action('复制成员链接',async()=>{
+      link.value=buildLink();link.select();
+      try{await navigator.clipboard.writeText(link.value);info.textContent='已复制，仅供登录成员使用。'}
+      catch{info.textContent='链接已选中，请手动复制。'}
+    }));
+  repeat.append(menu,link,node('p','hint','也可导入成员发来的复查参数 JSON。'),load,info);
+  const saved=/^#resources\/([a-f\d]{12})\/(\d{1,2}\.\d{1,2}\.\d{1,2}\.\d{1,2})$/i.exec(location.hash);
+  if(saved){
+    try{fill({version:1,edition:saved[1],choice:saved[2].split('.').map(Number)})}
+    catch{info.textContent='链接与当前图谱不匹配。现显示默认选项。';repeat.open=true}
+  }
+  parent.append(panel,repeat,context);
   redraw();
 }
 

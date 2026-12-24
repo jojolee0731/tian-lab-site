@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org; img-src 'self' blob: https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.crossref.org https://eutils.ncbi.nlm.nih.gov; img-src 'self' blob: https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>成员工作台 · Tian Lab</title><link rel="icon" href="../assets/favicon.svg?v=threshold-20260920" type="image/svg+xml">
-<link rel="stylesheet" href="workbench.css?v=lib1"><script src="app.js?v=lib1" type="module"></script>
+<link rel="stylesheet" href="workbench.css?v=tools1"><link rel="stylesheet" href="lab/tools.css?v=1"><script src="entry.js?v=tools1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳至正文</a>
 <header class="topbar"><a class="brand" href="../zh/index.html"><img class="brand-mark" src="../assets/logo-mark.svg?v=threshold-20260920" width="34" height="34" alt="" aria-hidden="true">Tian Lab <span>成员工作台</span></a><div class="top-actions"><a href="../zh/people.html">公开团队页 ↗</a><span id="account-label" hidden></span><button id="sign-out" type="button" hidden>退出</button></div></header>
 <main id="main" tabindex="-1">
-<div id="notice" class="notice" role="status" aria-live="polite">正在连接工作台…</div>
+<div id="notice" class="notice" role="status" aria-live="polite"><span id="entry-status">请通过官网登录工作台。</span> <a id="entry-online" href="https://jojolee0731.github.io/tian-lab-site/members/#resources" rel="noreferrer">打开线上工作台 ↗</a></div>
 <section id="login-view" class="login-panel" hidden>
-<p class="eyebrow">MEMBER WORKSPACE</p><h1>让研究被看见。</h1><p class="intro">更新个人介绍、项目配图与发表论文。保存草稿，预览页面，提交审核。</p>
+<p class="eyebrow">MEMBER WORKSPACE</p><h1>登录成员工作台</h1><p class="intro">使用科研工具、查阅组内资源或更新个人主页。输入已登记的邮箱，用邮件验证码登录。</p>
 <form id="login-form"><label for="login-email">受邀邮箱</label><input id="login-email" name="email" type="email" autocomplete="email" required placeholder="name@example.edu"><button class="primary" type="submit">发送登录验证码</button><p class="hint">使用管理员为您开通的邮箱。</p></form>
-<form id="verify-form" hidden><label for="login-code">邮箱验证码</label><input id="login-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" required><button class="primary" type="submit">验证并登录</button><button type="button" id="change-email">更换邮箱</button></form>
+<form id="verify-form" hidden><p class="hint" id="recipient-hint"></p><label for="login-code">邮箱验证码</label><input id="login-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" required><button class="primary" type="submit">验证并登录</button><button type="button" id="change-email">更换邮箱或重新获取</button></form>
 </section>
 <section id="workspace" hidden>
 <div class="workspace-heading"><div><p class="eyebrow" id="workspace-eyebrow">我的研究主页</p><h1 id="workspace-title">成员工作台</h1><p id="workspace-subtitle" class="muted"></p></div><a id="public-link" class="text-link" hidden>查看公开主页 ↗</a></div>
-<nav id="workspace-nav" class="workspace-nav" aria-label="工作台栏目"><button type="button" data-view="editor" aria-current="page">编辑主页</button><button type="button" data-view="resources">组内资源</button><button type="button" data-view="review" hidden>内容审核</button><button type="button" data-view="access" hidden>成员权限</button></nav>
+<nav id="workspace-nav" class="workspace-nav" aria-label="工作台栏目"><button type="button" data-view="tools">科研工具</button><button type="button" data-view="editor" aria-current="page">编辑主页</button><button type="button" data-view="resources">组内资源</button><button type="button" data-view="review" hidden>内容审核</button><button type="button" data-view="access" hidden>成员权限</button></nav>
+<div id="tools-view" aria-label="科研工具" hidden></div>
 <div id="resources-view" aria-label="组内资源" hidden></div>
 <div id="editor-view" hidden>
 <form id="profile-form">

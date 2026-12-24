@@ -1,0 +1,9 @@
+{
+  "name": "tianlab-local-formats",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fflate": "0.8.4",
+    "tiff": "7.1.3"
+  }
+}

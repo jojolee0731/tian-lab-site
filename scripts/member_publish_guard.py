@@ -142,9 +142,14 @@ def package_public_site(root, destination):
         'assets/design/media/zebrafish-light-sheet.jpg',
         'assets/design/media/zebrafish-light-sheet.mp4',
         'data/people.json', 'data/contact.json', 'data/publications.json', 'data/member-profiles.json',
-        'members/index.html', 'members/app.js', 'members/model.mjs',
+        'members/index.html', 'members/entry.js', 'members/app.js', 'members/model.mjs',
         'members/reference.mjs', 'members/resources.mjs', 'members/reproduce.mjs',
         'members/workbench.css', 'members/config.json', 'members/vendor/supabase.js',
+        'members/vendor/local-formats.mjs', 'members/lab/gate.mjs', 'members/lab/hub.mjs',
+        'members/lab/tables.mjs', 'members/lab/ui.mjs', 'members/lab/bench.mjs',
+        'members/lab/quant.mjs', 'members/lab/plots.mjs', 'members/lab/graph.mjs',
+        'members/lab/special.mjs', 'members/lab/images.mjs', 'members/lab/literature.mjs',
+        'members/lab/records.mjs', 'members/lab/calendar.mjs', 'members/lab/tools.css',
     }
     files |= {str(path.relative_to(root)) for path in (root / 'assets/images').rglob('*') if path.is_file() and path.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico')}
     files |= {path.name for path in root.glob('google*.html') if re.fullmatch(r'google[0-9a-f]+\.html', path.name)}

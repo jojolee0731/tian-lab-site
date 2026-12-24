@@ -1,5 +1,6 @@
 import { createClient } from './vendor/supabase.js';
-import { createLibrary } from './resources.mjs';
+import { createLibrary } from './resources.mjs?v=tools1';
+import { toolsGate,toolHash,atlasHash } from './lab/gate.mjs?v=1';
 import { blankProfile, normalizeProfile, normalizeDoi, validateProfile, paperFromCrossref, safeLink, rasterHeaderError } from './model.mjs';
 
 const $=s=>document.querySelector(s);
@@ -25,41 +26,47 @@ function addLink(l={}){if($('#link-list').children.length>=5)throw new Error('�
 function renderEditor(){const m=state.self.member,p=state.payload;$('#identity-card').replaceChildren();if(m?.image){const img=el('img');img.src='../'+m.image.replace(/^\.\//,'');img.alt=m.name;$('#identity-card').append(img);}const info=el('div');info.append(el('strong',m?.name||'我的主页'),el('p',[m?.role?.zh,m?.labNote?.zh,m?.affiliation?.zh].filter(Boolean).join(' · ')));$('#identity-card').append(info);const basics=$('#basic-fields');basics.replaceChildren();field(basics,'个人简介','bio',p.bio,{long:true,hint:'建议100–200字，说明研究经历与兴趣。'});field(basics,'研究兴趣','interests',p.interests,{long:true,rows:2});field(basics,'教育经历','education',p.education,{long:true,rows:3});field(basics,'公开联系邮箱','public_email',p.public_email,{type:'email',max:254,hint:'选填；登录邮箱不会自动公开。'});translation(basics,d=>{field(d,'Biography','bio_en',p.bio_en,{long:true});field(d,'Research interests','interests_en',p.interests_en,{long:true});field(d,'Education','education_en',p.education_en,{long:true});});for(const id of ['project-list','paper-list','link-list'])$('#'+id).replaceChildren();p.projects.forEach(addProject);p.papers.forEach(addPaper);p.links.forEach(addLink);signedImage(p.avatar_path,$('#avatar-preview'));state.dirty=false;$('#save-state').textContent=`已保存草稿 · 版本 ${state.revision}`;}
 async function saveDraft(){const payload=validateProfile(collect()),saved=await rpc('save_profile',{p_payload:payload,p_expected_revision:state.revision});state.payload=normalizeProfile(saved.payload||payload);state.revision=saved.revision;state.dirty=false;$('#save-state').textContent=`已保存 · ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})} · 版本 ${state.revision}`;return saved;}
 const library=createLibrary($('#resources-view'),state);
+const studio=toolsGate($('#tools-view'),state);
 const defaultHeading=$('#login-view h1').textContent, defaultIntro=$('#login-view .intro').textContent;
 function updateLogin(){
-  const direct=location.hash==='#resources';
-  $('#login-view h1').textContent=direct?'访问组内资源':defaultHeading;
-  $('#login-view .intro').textContent=direct?'请用已开通工作台的邮箱登录。验证通过后，将直接打开组内资源。':defaultIntro;
+  const direct=atlasHash();
+  $('#login-view h1').textContent=direct?'访问组内资源':toolHash()?'使用科研工具':defaultHeading;
+  $('#login-view .intro').textContent=direct?'请用已开通工作台的邮箱登录。验证通过后，将直接打开组内资源。':toolHash()?'请用已开通工作台的邮箱登录。验证后直接进入所选工具。':defaultIntro;
 }
 updateLogin();
 function showView(view){
   if(!state.self || document.querySelector('[data-view="'+view+'"]')?.hidden!==false)return;
-  const reference=view==='resources';
+  const reference=view==='resources',tools=view==='tools';
   const keep=reference && !$('#resources-view').hidden && $('#resources-view').childElementCount>0;
   if(!reference)library.close();
-  $('.workspace-heading').hidden=reference;
-  for(const n of ['editor','review','access','resources'])$('#'+n+'-view').hidden=n!==view;
+  if(!tools)studio.close();
+  $('.workspace-heading').hidden=reference||tools;
+  for(const n of ['editor','review','access','resources','tools'])$('#'+n+'-view').hidden=n!==view;
   document.querySelectorAll('[data-view]').forEach(b=>{
     if(b.dataset.view===view)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
   if(reference) {
-    if(location.hash!=='#resources') history.replaceState(null,'','#resources');
-    if(!keep)void library.open();
-  }else if(location.hash==='#resources')history.replaceState(null,'',location.pathname+location.search);
+    if(!atlasHash())history.replaceState(null,'','#resources');
+    if(!keep||location.hash!=='#resources')void library.open();
+  }else if(tools){
+    if(!toolHash())history.replaceState(null,'','#tools');
+    if(studio.address()!==location.hash)void studio.open();
+  }else if(atlasHash()||toolHash())history.replaceState(null,'',location.pathname+location.search);
 }
 window.addEventListener('hashchange',()=>{
   if(!state.self){updateLogin();return;}
-  if(location.hash==='#resources') showView('resources');
-  else if(!$('#resources-view').hidden){
-    const defaultView=state.self.account.member_id?'editor':'review';
+  if(atlasHash()){if(!$('#resources-view').hidden)void library.open();else showView('resources');}
+  else if(toolHash())showView('tools');
+  else if(!$('#resources-view').hidden||!$('#tools-view').hidden){
+    const defaultView=state.self.account.role==='admin'?'review':'tools';
     if(defaultView==='review')void busy(loadReviews);
     showView(defaultView);
   }
 });
 function appendCopy(parent,label,text){if(!text)return;const b=el('div','','preview-block');b.append(el('h3',label),el('p',text,'preview-copy'));parent.append(b);}
 function contentPreview(parent,p,member){parent.replaceChildren();if(member?.name)parent.append(el('h2',member.name));for(const [key,label]of [['bio','个人简介'],['interests','研究兴趣'],['education','教育经历']]){appendCopy(parent,label,p[key]);appendCopy(parent,label+'（英文）',p[key+'_en']);}if(p.public_email)appendCopy(parent,'公开邮箱',p.public_email);if(p.avatar_path){const img=el('img','','avatar-preview');img.alt='头像';parent.append(img);signedImage(p.avatar_path,img);}for(const project of p.projects||[]){const b=el('section','','preview-block');b.append(el('h3',project.title||'未命名项目'));if(project.title_en)b.append(el('p',project.title_en+'（英文标题）'));for(const[k,label]of [['question','科学问题'],['approach','研究思路'],['contribution','本人工作'],['progress','公开进展']]){if(project[k])b.append(el('h4',label),el('p',project[k],'preview-copy'));if(project[k+'_en'])b.append(el('h4',label+'（英文）'),el('p',project[k+'_en'],'preview-copy'));}if(project.image_path){const img=el('img');img.alt=project.image_caption||project.title||'项目配图';b.append(img);signedImage(project.image_path,img);if(project.image_caption)b.append(el('p',project.image_caption,'hint'));if(project.image_caption_en)b.append(el('p','英文图注：'+project.image_caption_en,'hint'));b.append(el('p','图片来源：'+(project.image_source||''),'hint'));}parent.append(b);}if(p.papers?.length){const papers=el('section','','preview-block');papers.append(el('h3','发表论文'));for(const paper of p.papers){const b=el('article','','preview-paper');b.append(el('strong',paper.title),el('p',paper.authors),el('p',`${paper.journal} · ${paper.year}${paper.context==='before_lab'?' · 入组前成果':''}`));try{const a=el('a','DOI: '+normalizeDoi(paper.doi));a.href='https://doi.org/'+normalizeDoi(paper.doi);a.target='_blank';a.rel='noopener noreferrer';b.append(a);}catch{}if(paper.contribution)b.append(el('p',paper.contribution));if(paper.contribution_en)b.append(el('p','英文贡献说明：'+paper.contribution_en));papers.append(b);}parent.append(papers);}if(p.links?.length){const links=el('section','','preview-block');links.append(el('h3','学术链接'));for(const l of p.links){if(safeLink(l.url)){const a=el('a',l.label+' ↗');a.href=safeLink(l.url);a.target='_blank';a.rel='noopener noreferrer';const line=el('p');line.append(a);links.append(line);}}parent.append(links);}if(!p.bio&&!p.projects?.length&&!p.papers?.length)parent.append(el('p','还没有补充个人研究内容。','empty-state'));}
-async function loadSelf(){const generation=++state.generation;const self=await rpc('portal_self');if(generation!==state.generation)return;state.self=self;state.revision=self.draft?.revision||0;state.payload=normalizeProfile(self.draft?.payload||{});$('#account-label').textContent=self.account.email;$('#account-label').hidden=false;$('#sign-out').hidden=false;$('#login-view').hidden=true;$('#workspace').hidden=false;const isAdmin=self.account.role==='admin',hasProfile=!!self.account.member_id;document.querySelector('[data-view=editor]').hidden=!hasProfile;for(const v of ['review','access'])document.querySelector(`[data-view=${v}]`).hidden=!isAdmin;$('#workspace-title').textContent=isAdmin?'审核与成员管理':self.member?.name+'的个人主页';$('#workspace-eyebrow').textContent=isAdmin?'Tian Lab · 管理员':'Tian Lab · 我的研究主页';$('#workspace-subtitle').textContent=isAdmin?'审核研究内容，管理访问权限。':'编辑并保存草稿，准备好后提交审核。';$('#public-link').hidden=!hasProfile;if(hasProfile){$('#public-link').href='../zh/person-'+self.account.member_id+'.html';renderEditor();const s=$('#member-status');s.replaceChildren(el('h2','审核进度'));const latest=self.latest_submission||self.submission;if(latest){s.append(el('p',statuses[latest.status]||latest.status));if(latest.review_note||latest.note)s.append(el('p',latest.review_note||latest.note));}else s.append(el('p','保存完成后，点击“提交审核”。已公开版本会保留至下一次发布成功。'));}notice();if(location.hash==='#resources'){showView('resources');return;}showView(isAdmin?'review':'editor');if(isAdmin)await loadReviews();}
+async function loadSelf(){const generation=++state.generation;const self=await rpc('portal_self');if(generation!==state.generation)return;state.self=self;state.revision=self.draft?.revision||0;state.payload=normalizeProfile(self.draft?.payload||{});$('#account-label').textContent=self.account.email;$('#account-label').hidden=false;$('#sign-out').hidden=false;$('#login-view').hidden=true;$('#workspace').hidden=false;const isAdmin=self.account.role==='admin',hasProfile=!!self.account.member_id;document.querySelector('[data-view=editor]').hidden=!hasProfile;for(const v of ['review','access'])document.querySelector(`[data-view=${v}]`).hidden=!isAdmin;$('#workspace-title').textContent=isAdmin?'审核与成员管理':self.member?.name+'的个人主页';$('#workspace-eyebrow').textContent=isAdmin?'Tian Lab · 管理员':'Tian Lab · 我的研究主页';$('#workspace-subtitle').textContent=isAdmin?'审核研究内容，管理访问权限。':'编辑并保存草稿，准备好后提交审核。';$('#public-link').hidden=!hasProfile;if(hasProfile){$('#public-link').href='../zh/person-'+self.account.member_id+'.html';renderEditor();const s=$('#member-status');s.replaceChildren(el('h2','审核进度'));const latest=self.latest_submission||self.submission;if(latest){s.append(el('p',statuses[latest.status]||latest.status));if(latest.review_note||latest.note)s.append(el('p',latest.review_note||latest.note));}else s.append(el('p','保存完成后，点击“提交审核”。已公开版本会保留至下一次发布成功。'));}notice();if(atlasHash()){showView('resources');return;}if(toolHash()){showView('tools');return;}showView(isAdmin?'review':'tools');if(isAdmin)await loadReviews();}
 function liveVersion(memberId){return state.published[memberId]?.version;}
 async function refreshLive(){const r=await fetch('../data/member-profiles.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('暂时无法读取公开版本。');state.published=(await r.json()).profiles||{};}
 async function loadReviewNotificationStatus(){
@@ -86,22 +93,22 @@ $('#avatar-file').addEventListener('change',()=>{const file=$('#avatar-file').fi
 $('#reset-avatar').addEventListener('click',()=>{state.payload.avatar_path='';$('#avatar-file').value='';$('#avatar-preview').hidden=true;dirty();});
 $('#add-catalog-paper').addEventListener('click',()=>{try{const p=state.catalog.find(x=>x.id===$('#catalog-picker').value);if(!p)throw new Error('请先选择一篇论文。');addPaper({...p,context:'in_lab',contribution:''});dirty();notice('已添加，请核对本人署名与成果背景。');}catch(e){showError(e);}});
 $('#fetch-doi').addEventListener('click',()=>busy(async()=>{const doi=normalizeDoi($('#doi-import').value),r=await fetch('https://api.crossref.org/works/'+encodeURIComponent(doi),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw new Error('暂时无法获取这条DOI，可使用“手动添加论文”。');const result=await r.json();addPaper(paperFromCrossref(result.message,doi));dirty();notice('书目信息已填入草稿，请核对作者、年份及本人贡献。');}));
-for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>busy(async()=>{const v=b.dataset.view;if(v==='review')await loadReviews();if(v==='access')await loadAccess();showView(v);}));
+for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>busy(async()=>{const v=b.dataset.view;if(studio.dirty()&&!confirm('切换栏目将清除当前工具的临时输入，是否继续？'))return;if(v==='tools'&&toolHash())history.replaceState(null,'','#tools');if(v==='review')await loadReviews();if(v==='access')await loadAccess();showView(v);}));
 $('#refresh-reviews').addEventListener('click',()=>busy(loadReviews));
 $('#check-live').addEventListener('click',()=>busy(async()=>{await refreshLive();renderReviews();$('#publish-state').textContent='已读取网站当前公开版本，请查看各条记录的展示状态。';}));
 $('#publish-site').addEventListener('click',()=>busy(async()=>{const {data,error}=await state.client.functions.invoke('publish-site',{body:{}});if(error)throw new Error('发布任务未能启动，获批内容已保留。请检查后台发布配置或在 GitHub 查看详情。');$('#publish-state').textContent='发布任务已启动，网站将在构建与检查成功后更新。可查看发布进度，再点击“检查线上版本”。';notice('发布请求已接收。');}));
 $('#access-role').addEventListener('change',()=>{$('#access-member').required=$('#access-role').value==='member';});
 $('#access-form').addEventListener('submit',e=>{e.preventDefault();busy(async()=>{const role=$('#access-role').value,member=$('#access-member').value;if(role==='member'&&!member)throw new Error('成员账号必须选择对应成员。');await rpc('set_member_access',{p_email:$('#access-email').value.trim().toLowerCase(),p_member_id:member||null,p_role:role,p_enabled:true});await loadAccess();$('#access-form').reset();$('#access-member').required=true;notice('权限已开通。请将工作台链接交给成员，使用该邮箱登录。');});});
-$('#login-form').addEventListener('submit',e=>{e.preventDefault();busy(async()=>{const email=$('#login-email').value.trim().toLowerCase();const {error}=await state.client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL('./',location.href).href}});if(error)throw error;$('#verify-form').hidden=false;$('#login-form').hidden=true;notice('验证码已请求发送，请检查邮箱。只有受邀邮箱可以访问成员资料。');$('#login-code').focus();});});
+$('#login-form').addEventListener('submit',e=>{e.preventDefault();busy(async()=>{const email=$('#login-email').value.trim().toLowerCase();const {error}=await state.client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL('./',location.href).href}});if(error)throw error;$('#verify-form').hidden=false;$('#login-form').hidden=true;notice('验证码已请求发送，请检查邮箱。只有受邀邮箱可以访问成员资料。');$('#recipient-hint').textContent='收件地址　'+email.slice(0,1)+'•••@'+email.split('@').at(-1)+'　请留意垃圾邮件。';requestAnimationFrame(()=>{if(!$('#verify-form').hidden)$('#login-code').focus()});});});
 $('#verify-form').addEventListener('submit',e=>{e.preventDefault();busy(async()=>{const {error}=await state.client.auth.verifyOtp({email:$('#login-email').value.trim().toLowerCase(),token:$('#login-code').value.trim(),type:'email'});if(error)throw error;await loadSelf();});});
-$('#change-email').addEventListener('click',()=>{$('#verify-form').hidden=true;$('#login-form').hidden=false;$('#login-code').value='';notice();});
-function clearSessionView(){updateLogin();library.close();$('#resources-view').hidden=true;state.generation++;state.self=null;state.payload=blankProfile();state.revision=0;state.submissions=[];state.published={};state.signedUrls.clear();state.dirty=false;$('#preview-dialog').close();document.querySelectorAll('.avatar-preview,.image-preview,#preview-content img').forEach(img=>{img.removeAttribute('src');img.hidden=true;});$('#workspace').hidden=true;$('#login-view').hidden=false;$('#login-form').hidden=false;$('#verify-form').hidden=true;$('#account-label').hidden=true;$('#account-label').textContent='';$('#sign-out').hidden=true;$('#login-code').value='';for(const id of ['basic-fields','project-list','paper-list','link-list','review-list','access-list','preview-content','identity-card','member-status'])$('#'+id).replaceChildren();}
+$('#change-email').addEventListener('click',()=>{$('#verify-form').hidden=true;$('#login-form').hidden=false;$('#login-code').value='';$('#recipient-hint').textContent='';notice();$('#login-email').focus();});
+function clearSessionView(){updateLogin();studio.close();$('#tools-view').hidden=true;$('#recipient-hint').textContent='';library.close();$('#resources-view').hidden=true;state.generation++;state.self=null;state.payload=blankProfile();state.revision=0;state.submissions=[];state.published={};state.signedUrls.clear();state.dirty=false;$('#preview-dialog').close();document.querySelectorAll('.avatar-preview,.image-preview,#preview-content img').forEach(img=>{img.removeAttribute('src');img.hidden=true;});$('#workspace').hidden=true;$('#login-view').hidden=false;$('#login-form').hidden=false;$('#verify-form').hidden=true;$('#account-label').hidden=true;$('#account-label').textContent='';$('#sign-out').hidden=true;$('#login-code').value='';for(const id of ['basic-fields','project-list','paper-list','link-list','review-list','access-list','preview-content','identity-card','member-status'])$('#'+id).replaceChildren();}
 $('#sign-out').addEventListener('click',()=>busy(async()=>{const {error}=await state.client.auth.signOut({scope:'local'});if(error)throw error;clearSessionView();notice('已退出登录。');}));
-window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(state.dirty||studio.dirty()){e.preventDefault();e.returnValue='';}});
 async function start(){try{const configResponse=await fetch('./config.json',{cache:'no-store'});if(!configResponse.ok)throw new Error('无法读取工作台配置，请稍后再试。');const config=await configResponse.json();state.reviewNotificationsEnabled=config.reviewNotificationsEnabled===true;$('#login-view').hidden=false;if(!config.enabled||!config.supabaseUrl||!config.supabaseAnonKey){$('#login-form').hidden=true;notice('成员工作台正在接入登录服务，暂未开放。开通后可使用受邀邮箱登录。');return;}const origin=new URL(config.supabaseUrl);if(origin.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname))throw new Error('后台连接配置无效。');state.client=createClient(origin.href.replace(/\/$/,''),config.supabaseAnonKey,{global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})},auth:{storage:sessionStorage,storageKey:'tianlab-members-session',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});state.client.auth.onAuthStateChange((event,session)=>{
     const current=state.self?.account?.email?.toLowerCase();
     if(event==='SIGNED_OUT'||(current&&session?.user?.email&&current!==session.user.email.toLowerCase())){
       clearSessionView();notice('登录已结束，请重新登录。');
-    }else if(current && (event==='TOKEN_REFRESHED'||event==='USER_UPDATED'))setTimeout(library.verify,0);
+    }else if(current && (event==='TOKEN_REFRESHED'||event==='USER_UPDATED'))setTimeout(()=>{library.verify();studio.verify()},0);
   });const results=await Promise.all([fetch('../data/publications.json').then(r=>r.json()),fetch('../data/people.json').then(r=>r.json())]);state.catalog=results[0].items;state.people=results[1].items;for(const p of state.catalog){const o=el('option',`${p.year} · ${p.title}`);o.value=p.id;$('#catalog-picker').append(o);}const {data,error}=await state.client.auth.getSession();if(error)throw error;if(data.session)await loadSelf();else notice('使用已开通权限的邮箱登录。');}catch(e){showError(e);}}
 start();
